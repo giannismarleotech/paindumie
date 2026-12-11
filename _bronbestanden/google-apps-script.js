@@ -24,6 +24,10 @@
  * potloodje > Version: New version > Deploy. Het adres blijft hetzelfde.
  */
 
+// Uitgaande e-mail uitgeschakeld op verzoek van de eigenaar (2026-12-11).
+// Reservaties, berichten en statuswijzigingen blijven bewaard.
+var EMAIL_ENABLED = false;
+
 var MAIL    = "paindumie.bazel@gmail.com";   // hierheen gaan de meldingen
 var ZAAK    = "Pain du Mie";                 // afzender van de mails naar klanten
 var ONDERTEKENING = "\n\nTot snel!\nPain du Mie\nKruibekestraat 58, 9150 Bazel\n0498 48 22 56";
@@ -178,6 +182,7 @@ function zetStatus_(id, status, notitie) {
 
 /* ontvangstmail naar de klant, meteen na de aanvraag */
 function stuurOntvangst_(r) {
+  if (!EMAIL_ENABLED) return;
   if (!r.email || r.email.indexOf("@") < 0) return;
   try {
     var titel, tekst;
@@ -196,6 +201,7 @@ function stuurOntvangst_(r) {
 
 /* mail naar de klant zodra er in het dashboard op Bevestigen of Annuleren geklikt is */
 function stuurBeslissing_(r, status, notitie) {
+  if (!EMAIL_ENABLED) return;
   if (!r.email || String(r.email).indexOf("@") < 0 || r.soort === "bericht") return;
   try {
     var dag = r.dag, uur = r.uur;
@@ -223,6 +229,7 @@ function voornaam_(naam) {
 }
 
 function stuurMail_(r) {
+  if (!EMAIL_ENABLED) return;
   try {
     var titel, tekst;
     if (r.soort === "bericht") {
