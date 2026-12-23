@@ -468,3 +468,27 @@ location.href='mailto:paindumie.bazel@gmail.com?cc='+encodeURIComponent(f.elemen
 };
 if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
 })();
+;(()=>{
+const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels'}).format(new Date());
+if(now<'2026-12-23'||now>'2027-01-06')return;
+const hero=document.querySelector('.hero'),bar=document.querySelector('.pdm-links');
+if(!bar)return;
+const css=document.createElement('style');css.textContent=`
+.pdm-noel{position:relative;text-align:center;background:#173d33;color:#fff4d8;padding:22px 18px;overflow:hidden;border-block:1px solid #c6a567}
+.pdm-noel strong{display:block;color:#ffdf9d;font:italic 600 clamp(28px,4vw,48px)/1.1 var(--serif);margin-bottom:7px}
+.pdm-noel span{display:block;font:500 15px/1.5 system-ui;max-width:560px;margin:auto}
+.pdm-noel::before,.pdm-noel::after{content:'✦';position:absolute;top:17%;left:5%;font-size:52px;color:#edc784;transform:rotate(12deg)}
+.pdm-noel::after{left:auto;right:5%;top:38%;font-size:36px}
+.pdm-snow{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:45}
+.pdm-snow i{position:absolute;top:-30px;color:white;text-shadow:0 1px 5px #7f542950;animation:pdm-fall linear infinite}
+@keyframes pdm-fall{0%{transform:translate(0,-20px);opacity:0}12%,82%{opacity:.68}100%{transform:translate(40px,110vh) rotate(100deg);opacity:0}}
+@media(max-width:740px){.pdm-noel::before,.pdm-noel::after{font-size:14px;left:2%}.pdm-noel::after{left:auto;right:2%}}
+@media(prefers-reduced-motion:reduce){.pdm-snow{display:none}}
+.hero-copy .pdm-links button:last-child{color:#ffe0a2}.pdm-links button:last-child:before{content:'✦ ';color:#d39c46}
+`;document.head.append(css);
+const note=document.createElement('aside');note.className='pdm-noel';
+note.innerHTML='<strong>'+(now<'2027-01-01'?'Warme feestdagen!':'Gelukkig nieuwjaar!')+'</strong><span>Bedankt om dit jaar bij ons aan tafel te schuiven. We wensen jullie een heerlijk 2027 vol gezellige momenten samen.<br>Veel liefs, Mieke en het team van Pain du Mie</span>';
+(hero||bar).after(note);
+const snow=document.createElement('div');snow.className='pdm-snow';snow.setAttribute('aria-hidden','true');
+for(let i=0;i<22;i++){let flake=document.createElement('i');flake.textContent=i%6?'•':'❄';flake.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%8)+'px;animation-duration:'+(13+i%9)+'s;animation-delay:-'+(i*7%21)+'s';snow.append(flake)}document.body.append(snow);
+})();
