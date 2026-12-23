@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="nl-BE"><head>
+<script>if(location.pathname==='/contact.html')history.replaceState(history.state,'','/contact'+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
 <title>Contact · Pain du Mie Bazel</title>
@@ -42,34 +43,34 @@
 </svg>
 <header class="hdr" id="hdr">
 <div class="wrap">
-<a aria-label="Pain du Mie, naar de homepagina" class="brand" href="index.html"><img alt="Pain du Mie" height="341" src="img/logo-head.webp" width="360"></a>
+<a aria-label="Pain du Mie, naar de homepagina" class="brand" href="/"><img alt="Pain du Mie" height="341" src="img/logo-head.webp" width="360"></a>
 <nav aria-label="Hoofdmenu" class="nav">
-<a href="index.html">Home</a>
-<a href="kaart.html">Kaart</a>
-<a href="over-ons.html">Over ons</a>
-<a href="reserveren.html">Reserveren</a>
-<a aria-current="page" href="contact.html">Contact</a>
+<a href="/">Home</a>
+<a href="/kaart">Kaart</a>
+<a href="/over-ons">Over ons</a>
+<a href="/reserveren">Reserveren</a>
+<a aria-current="page" href="/contact">Contact</a>
 </nav>
 <div class="hdr-cta">
-<a class="btn btn-brick" href="reserveren.html"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
+<a class="btn btn-brick" href="/reserveren"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
 <button aria-controls="drawer" aria-expanded="false" aria-label="Menu openen" class="burger" id="burger"><span></span><span></span></button>
 </div>
 </div>
 </header>
 <div aria-hidden="true" class="drawer wall" id="drawer">
 <nav aria-label="Mobiel menu">
-<a href="index.html">Home</a>
-<a href="kaart.html">Kaart</a>
-<a href="over-ons.html">Over ons</a>
-<a href="reserveren.html">Reserveren</a>
-<a aria-current="page" href="contact.html">Contact</a>
+<a href="/">Home</a>
+<a href="/kaart">Kaart</a>
+<a href="/over-ons">Over ons</a>
+<a href="/reserveren">Reserveren</a>
+<a aria-current="page" href="/contact">Contact</a>
 </nav>
 <div class="d-meta"><span>Kruibekestraat 58, Bazel</span><a href="tel:+32498482256">0498 48 22 56</a></div>
 </div>
 <main id="main">
 <section class="phero">
 <div class="wrap anim-in">
-<p class="crumb" data-e="t1"><a href="index.html">Home</a> / Contact</p>
+<p class="crumb" data-e="t1"><a href="/">Home</a> / Contact</p>
 <h1>Contact<span class="script" data-e="t2">we horen graag van je</span></h1>
 <p class="lede" data-e="t3">Een vraag?&nbsp; Bel ons, mail ons of stuur hieronder een bericht.</p>
 </div>
@@ -96,7 +97,7 @@
 <div class="form-card">
 <form id="contactForm" novalidate="">
 <h2>Stuur ons een bericht</h2>
-<p>We antwoorden meestal binnen één werkdag. Voor een tafel gebruik je best de <a class="text-link" href="reserveren.html">reservatiepagina</a>.</p>
+<p>We antwoorden meestal binnen één werkdag. Voor een tafel gebruik je best de <a class="text-link" href="/reserveren">reservatiepagina</a>.</p>
 <div class="form-grid">
 <div class="fld full"><select id="cTopic"><option>Algemene vraag</option><option>Bestelling taart of gebak</option><option>Groep of feestje</option><option>Vraag over mijn reservatie</option><option>Andere</option></select><label for="cTopic">Onderwerp</label></div>
 <div class="fld"><input autocomplete="name" id="cName" placeholder=" " required=""><label for="cName">Naam</label><div class="err">Vul je naam in.</div></div>
@@ -104,7 +105,7 @@
 <div class="fld full"><input autocomplete="email" id="cMail" placeholder=" " required="" type="email"><label for="cMail">E-mail</label><div class="err">Vul een geldig e-mailadres in.</div></div>
 <div class="fld full"><textarea id="cMsg" placeholder=" " required=""></textarea><label for="cMsg">Je bericht</label><div class="err">Schrijf een kort bericht.</div></div>
 <input aria-hidden="true" autocomplete="off" class="hp" id="cHp" tabindex="-1">
-<label class="check full"><input id="cOk" type="checkbox"> <span>Ik ga akkoord met het <a href="privacy.html" target="_blank">privacybeleid</a>.</span></label>
+<label class="check full"><input id="cOk" type="checkbox"> <span>Ik ga akkoord met het <a href="/privacy" target="_blank">privacybeleid</a>.</span></label>
 <div class="form-error full" id="cOkErr">Vink het vakje aan om je bericht te versturen.</div>
 </div>
 <button class="btn btn-brick" type="submit">Verstuur bericht</button>
@@ -135,14 +136,14 @@
 </div>
 </div>
 <div class="ftr-cols">
-<div><h4>Pain du Mie</h4><ul><li><a href="index.html">Home</a></li>
-<li><a href="kaart.html">Kaart</a></li>
-<li><a href="over-ons.html">Over ons</a></li>
-<li><a href="reserveren.html">Reserveren</a></li>
-<li><a href="contact.html">Contact</a></li></ul></div>
+<div><h4>Pain du Mie</h4><ul><li><a href="/">Home</a></li>
+<li><a href="/kaart">Kaart</a></li>
+<li><a href="/over-ons">Over ons</a></li>
+<li><a href="/reserveren">Reserveren</a></li>
+<li><a href="/contact">Contact</a></li></ul></div>
 <div><h4>Bezoek</h4><p>Kruibekestraat 58<br>9150 Bazel</p><p style="margin-top:10px"><a href="tel:+32498482256">0498 48 22 56</a><br><a href="mailto:paindumie.bazel@gmail.com">paindumie.bazel@gmail.com</a></p></div>
 <div><h4>Openingsuren</h4><dl class="ftr-hours" data-hours=""></dl></div>
-<div><h4>Info</h4><ul><li><a href="algemene-voorwaarden.html">Algemene voorwaarden</a></li><li><a href="privacy.html">Privacybeleid</a></li><li><a href="kaart.html#desserts">Allergenen: vraag het ons</a></li></ul></div>
+<div><h4>Info</h4><ul><li><a href="/algemene-voorwaarden">Algemene voorwaarden</a></li><li><a href="/privacy">Privacybeleid</a></li><li><a href="/kaart#desserts">Allergenen: vraag het ons</a></li></ul></div>
 </div>
 <div class="ftr-bot">
 <span>© <span data-year=""></span> Pain du Mie BV, BTW BE 1010.363.975</span>
@@ -179,9 +180,9 @@
 <span>Pain du Mie</span>
 </div>
 </div>
-</div><a class="btn btn-brick m-cta" href="reserveren.html" id="mCta"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
+</div><a class="btn btn-brick m-cta" href="/reserveren" id="mCta"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
 <script defer="" src="assets/js/config.js"></script>
 <script defer="" src="assets/js/site.js?v=pdm-noel-61b4c5c"></script>
 
 
-<script defer src="assets/js/decor.js"></script><script defer src="assets/js/orders.js?v=244e8b"></script></body></html>
+<script defer src="assets/js/decor.js"></script><script defer src="assets/js/orders.js?v=dffc147b"></script></body></html>
