@@ -94,14 +94,9 @@ main .pdm-links.pdm-links button,main .hero-copy .pdm-links.pdm-links button{wid
 main .pdm-links.pdm-links button:last-child,main .hero-copy .pdm-links.pdm-links button:last-child{background:var(--cream);border-color:#d6b79c;color:var(--choc)}
 main .pdm-links.pdm-links button:hover{background:var(--brick-d);color:white}
 main .pdm-links.pdm-links button:last-child:hover{background:#ffe5bd;color:var(--choc)}
-.hero-copy .hero-actions.secondaryLinks{margin:14px auto 0;gap:22px}
-.hero-copy .secondaryLinks a.btn{padding:6px 0 4px;color:var(--cream);border-radius:0;background:transparent;border-bottom:1px solid #fff8;font:400 16px var(--sans)}
-.hero-copy .secondaryLinks a:hover{color:#ffdc9d}
 @media(max-width:600px){
 main .pdm-links.pdm-links{gap:8px;max-width:340px}
 main .pdm-links.pdm-links button,main .hero-copy .pdm-links.pdm-links button{height:47px;font-size:15px;gap:6px;padding:0 4px}
-.hero-copy .secondaryLinks a.btn{font-size:14px}
-.hero-copy .hero-actions.secondaryLinks{gap:14px;margin-top:8px}
 #shop{overflow-x:hidden;overscroll-behavior:contain;max-height:96svh;max-height:96dvh}
 #shop button{touch-action:manipulation;min-height:44px}
 #shop .line>span,#shop .line>div{min-width:0}
@@ -113,9 +108,33 @@ main .pdm-links.pdm-links button,main .hero-copy .pdm-links.pdm-links button{hei
 #shop .switcher button{font-size:15px}
 }
 @media(max-width:360px){#shop .switcher svg{display:none}main .pdm-links svg{width:15px}#shop .shopQty b{min-width:20px}#shop .shopIntro strong{font-size:22px}}
+
+main .hero-copy .hero-actions,main .hero-copy .pdm-links.pdm-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,424px);margin:10px auto 0;padding:0;gap:10px}
+main .hero-copy .hero-actions{margin-top:24px;animation-delay:1.35s}
+main .hero-copy .hero-actions .btn,main .hero-copy .pdm-links.pdm-links button{height:50px;padding:0 10px;font:500 17px/1.1 var(--sans);text-shadow:none;white-space:nowrap;gap:8px}
+main .hero-copy .hero-actions .btn-brick{background:#a44c2d;box-shadow:0 4px 16px #30130940}
+main .hero-copy .hero-actions .btn-brick:hover{background:#843a20}
+main .hero-copy .pdm-links.pdm-links button{color:var(--cream);background:#24171096;border:1px solid #f4ece29c;backdrop-filter:blur(8px)}
+main .hero-copy .pdm-links.pdm-links button:hover{background:var(--cream);color:var(--choc)}
+@media(max-width:980px){
+.hdr .hdr-cta .btn[href="/reserveren"]{display:inline-flex;min-height:44px;padding:0 16px;font-size:15px;white-space:nowrap}
+.hdr .hdr-cta{gap:8px}
+}
+@media(max-width:600px){
+main .hero-copy .hero-actions,main .hero-copy .pdm-links.pdm-links{gap:8px;margin-top:8px;max-width:380px}
+main .hero-copy .hero-actions{margin-top:18px}
+main .hero-copy .hero-actions .btn,main .hero-copy .pdm-links.pdm-links button{font-size:clamp(14px,3.8vw,16px);height:47px;padding:0 3px;gap:5px}
+.hero .hero-copy{padding-inline:13px;top:clamp(32px,6svh,64px)}
+.hero .hero-frame{min-height:570px}
+}
+@media(max-width:390px){.hero-actions a svg,.hdr .hdr-cta .btn svg{display:none}.hdr .hdr-cta .btn[href="/reserveren"]{padding:0 11px;font-size:14px}}
+@media(max-width:350px){.hero .hero-frame{min-height:620px}.hdr .hdr-cta{gap:4px}main .hero-copy .hero-actions .btn{font-size:13px}}
 `;document.head.append(skin);
 const heroActions=document.querySelector('.hero-actions');
-if(heroActions){heroActions.before(bar);heroActions.classList.add('secondaryLinks')}
+if(heroActions){heroActions.after(bar);
+const reserve=heroActions.querySelector('a[href="/reserveren"]');
+if(reserve){heroActions.prepend(reserve);reserve.className='btn btn-brick';reserve.innerHTML='<svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer je tafel'}
+const menu=heroActions.querySelector('a[href="/kaart"]');if(menu)menu.className='btn btn-ghost'}
 else{const intro=bar.parentElement.querySelector(':scope > .lede,:scope > p[data-e="t2"],:scope > .meta');if(intro)intro.after(bar)}
 const icon=gift=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(gift?'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8':'M2 9h20l-3 11H5zM6 9l4-6M18 9l-4-6M10 13v3M14 13v3')+'"/></svg>';
 bar.lastChild.innerHTML=icon(true)+'Cadeaubon';
