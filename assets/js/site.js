@@ -365,3 +365,84 @@ window.PDMfx = (function(){
 })();
 /* bij een gewone paginalading veegt de schijf open, behalve als de intro loopt */
 if(!document.getElementById("intro") && !document.body.classList.contains("intro-running")) window.PDMfx.reveal();
+
+;(()=>{
+const C=window.PDM, main=document.querySelector('main');
+if(!main||!C||document.getElementById('shop'))return;
+const style=document.createElement('style');style.textContent=`
+a.pdm-brand{display:inline-flex!important;align-items:center;gap:8px;font:700 21px Arial,sans-serif!important;letter-spacing:-1px!important;text-transform:none!important;color:white!important;background:#100e18;border-radius:12px;padding:8px 14px;transition:transform .35s,box-shadow .35s}
+.pdm-brand .gt{color:#ff7378}.pdm-brand svg{width:29px;height:33px;transition:transform .65s}
+@media(prefers-reduced-motion:no-preference){.pdm-brand:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:-5px 5px 20px #ff288444,5px 0 18px #ff872844}.pdm-brand:hover svg{transform:rotate(360deg)}}
+.pdm-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;padding:16px 0;background:var(--cream);color:var(--brick)}
+.pdm-links button,#shop button{cursor:pointer;color:inherit}
+.pdm-links button{font:600 16px Arial;border:0;border-bottom:1px solid;background:none;padding:7px 0}
+.hero-copy .pdm-links{background:none;color:white;margin-top:8px;padding:6px 0}
+#shop{margin:auto;padding:0;width:min(560px,96vw);max-height:92dvh;border:none;border-radius:22px;background:#fcf7f0;color:var(--ink);font:16px/1.45 Arial;text-align:left;overscroll-behavior:contain}
+#shop::backdrop{background:#21150fc9}body:has(#shop[open]){overflow:hidden}
+#shop *{box-sizing:border-box}#shop [hidden]{display:none!important}
+#shop header,#shop .line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #dfcfc1}
+#shop header{position:sticky;top:0;background:#fcf7f0;z-index:2;padding:12px 20px;font:700 28px var(--serif)}
+#shop form{padding:0 20px 24px}#shop button{background:var(--cream);border:0;border-radius:24px;padding:10px 14px;min-height:42px;font:600 16px Arial}
+#shop button:hover,#shop button.on,#shop button[type=submit]{background:var(--brick);color:white}
+#shop label{display:block;margin:14px 0;font-weight:600}#shop input,#shop textarea{display:block;background:white;padding:11px;width:100%;border:1px solid #cbb8a4;border-radius:10px;color:#31231c;font:16px Arial;margin-top:5px}
+#shop .shopQty{display:flex;gap:8px;align-items:center}#shop small{display:block;font-size:14px}
+#shop .gift{background:#843d29;color:#fff4dc;border-radius:14px;padding:20px;margin-top:16px;font:italic 600 26px var(--serif);overflow-wrap:anywhere}
+#shop p{margin:14px 0;font:inherit;color:inherit}#shop button[type=submit]{width:100%;margin-top:14px}
+`;document.head.append(style);
+const brand=document.querySelector('footer a[href^="https://marleo.tech"]');
+if(brand){brand.classList.add('pdm-brand');brand.setAttribute('aria-label','Website gemaakt door Marleo Tech');brand.innerHTML='<svg viewBox="0 0 28 32" fill="none" aria-hidden="true"><defs><linearGradient id="marleo-gradient-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a2b"/><stop offset="1" stop-color="#ff2a86"/></linearGradient></defs><path d="M14 1.5 26 8.25v15.5L14 30.5 2 23.75V8.25z" stroke="url(#marleo-gradient-1)" stroke-width="2"/><path d="M11 12l-3 4 3 4M17 12l3 4-3 4M15.5 11l-3 10" stroke="url(#marleo-gradient-1)" stroke-width="1.8" stroke-linecap="round"/></svg><span>marleo<span class="gt">.tech</span></span>'}
+const items=[['Smos kaas',550],['Smos ham',570],['Smos kaas en ham',600],['Smos krab',700],['Smos preparé',600],['Smos kip curry',600],['Smos tonijn',650],['Martino',600],['Tonijntino',650],['Zalm, kruidenkaas en waterkers',700]];
+const euro=c=>(c/100).toLocaleString('nl-BE',{style:'currency',currency:'EUR'});
+const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label','Bestellen bij Pain du Mie');document.body.append(d);
+d.innerHTML=`<header>Mijn winkelmandje<button type="button" aria-label="Sluiten">×</button></header>
+<form method="dialog">
+<div class="line"><button type="button" id="foodTab">Broodjes</button><button type="button" id="giftTab">Cadeaubon</button></div>
+<section id="foodPane"><p>Kies je broodjes om af te halen in Bazel.</p><div id="products"></div></section>
+<section id="giftPane" hidden><div class="gift">Pain du Mie · Cadeaubon<br><span id="preview">Voor iemand bijzonder</span></div>
+<label>Bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
+<label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
+<button type="button" id="addGift">Voeg cadeaubon toe</button></section>
+<div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
+<div id="checkout" hidden><div id="pickup"><label>Gewenste afhaaldag<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><label>Gewenst uur<input type="time" id="hour"></label><small>Kruibekestraat 58, 9150 Bazel</small></div>
+<label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
+<p>Verstuur de ingevulde aanvraag in je mailapp. Je eigen adres staat in cc voor een kopie. Pain du Mie bevestigt apart de beschikbaarheid en betaling. Je betaalt nu niets. Een aanvraag is geen geldige cadeaubon.</p>
+<small>Geen mailapp? Bel 0498 48 22 56. <a style="text-decoration:underline" href="mailto:paindumie.bazel@gmail.com">Hulp nodig?</a></small>
+<button type="submit">Open aanvraag in mailapp</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden>Mail niet geopend? Kopieer het overzicht en mail het naar paindumie.bazel@gmail.com.</small></form>`;
+const q=id=>d.querySelector('#'+id), f=d.querySelector('form'), counts=items.map(()=>0), gifts=[];
+d.querySelector('header button').onclick=()=>d.close();
+function tab(g){q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
+q('giftTab').onclick=()=>tab(true);q('foodTab').onclick=()=>tab(false);
+const bar=document.createElement('div');bar.className='pdm-links';bar.innerHTML='<button type="button">Bestellen</button><button type="button">Cadeaubon</button>';
+const hero=document.querySelector('.hero-tag');if(hero)hero.replaceWith(bar);else if(main.querySelector('h1')) main.querySelector('h1').after(bar);else main.prepend(bar);
+function openShop(g){tab(g);d.showModal();d.scrollTop=0}
+bar.firstChild.onclick=()=>openShop(false);bar.lastChild.onclick=()=>openShop(true);
+const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+const days={};
+for(let i=0;i<30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
+q('day').onchange=()=>{const h=days[q('day').value];if(h){q('hour').min=h[0];q('hour').max=h[1]}q('hour').setCustomValidity('')};q('day').onchange();q('hour').oninput=()=>q('hour').setCustomValidity('');
+items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.max(0,counts[i]+(j?1:-1));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
+q('recipient').oninput=()=>q('preview').textContent=q('recipient').value||'Voor iemand bijzonder';
+q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.reportValidity();v.required=false;if(!ok)return;gifts.push({price:Number(v.value)*100,name:q('recipient').value.trim(),wish:q('wish').value.trim()});q('recipient').value=q('wish').value='';q('recipient').oninput();render();q('basket').scrollIntoView({block:'nearest'})};
+let summary='';
+function render(){
+const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
+q('basket').replaceChildren();
+function line(s,remove){lines.push(s);const row=document.createElement('div');row.className='line';row.style.overflowWrap='anywhere';row.textContent=s;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Verwijder '+s);b.onclick=()=>{remove();render()};row.append(b);q('basket').append(row)}
+counts.forEach((v,i)=>{if(v){sum+=v*items[i][1];line(v+' × '+items[i][0]+' · '+euro(v*items[i][1]),()=>{counts[i]=0;q('products').children[i].querySelector('b').textContent=0})}});
+gifts.forEach((g,i)=>{sum+=g.price;line('Cadeaubon '+euro(g.price)+(g.name?' voor '+g.name:'')+(g.wish?' — '+g.wish:''),()=>gifts.splice(i,1))});
+q('total').textContent='Totaal · '+euro(sum);summary=lines.join('\n')+'\n'+q('total').textContent;
+q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hidden=!sum;
+bar.firstChild.textContent='Bestellen'+(sum?' ('+(n+gifts.length)+')':'');
+}
+render();
+f.onsubmit=e=>{
+if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
+if(!summary||q('checkout').hidden){e.preventDefault();return}const ref='PDM-'+crypto.randomUUID().slice(0,8).toUpperCase();
+e.preventDefault();const body=ref+'\n'+summary+(q('pickup').hidden?'':'\nAfhalen: '+q('day').value+' '+q('hour').value);
+const subject='Pain du Mie · '+(gifts.length?'Cadeaubon'+(q('pickup').hidden?'':' en broodjes'):'Broodjes')+' · '+ref;
+const msg=body+'\nNaam: '+f.elements.Naam.value+'\nE-mail: '+f.elements.email.value+'\nTelefoon: '+f.elements.Telefoon.value+'\nGraag de beschikbaarheid en betaling bevestigen.';
+q('copyOrder').value=msg;q('copyOrder').hidden=q('sendHelp').hidden=false;
+location.href='mailto:paindumie.bazel@gmail.com?cc='+encodeURIComponent(f.elements.email.value)+'&subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(msg);
+};
+if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
+})();
