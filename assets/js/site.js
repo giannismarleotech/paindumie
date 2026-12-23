@@ -438,7 +438,15 @@ render();
 const endpoint='https://pain-du-mie-orders.giannismarleotech.workers.dev/';
 const submit=f.querySelector('[type=submit]');
 let active=false;
-fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active){active=true;submit.textContent='Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
+fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active){active=true;
+const previous=C.send;
+C.send=async(data,kind)=>{
+if(!['reservatie','contact'].includes(kind))return previous(data,kind);
+try{
+const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.Naam,email:data['E-mail'],phone:data.Telefoon||'',counts:items.map(()=>0),gifts:[],kind,details:data})});
+return r.ok;
+}catch{return false}
+};submit.textContent='Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
 f.onsubmit=async e=>{
 if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
 if(!summary||q('checkout').hidden){e.preventDefault();return}const ref='PDM-'+crypto.randomUUID().slice(0,8).toUpperCase();
