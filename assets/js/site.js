@@ -446,7 +446,7 @@ try{
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:data.Naam,email:data['E-mail'],phone:data.Telefoon||'',counts:items.map(()=>0),gifts:[],kind,details:data})});
 return r.ok;
 }catch{return false}
-};submit.textContent='Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
+};submit.textContent=data.pay?'Betalen met Mollie':'Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';if(data.pay)q('checkout').querySelector('p').textContent='Na betaling ontvang je een e-mail met het overzicht en eventuele cadeaubonnen. Pain du Mie bevestigt je afhaaluur apart.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
 f.onsubmit=async e=>{
 if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
 if(!summary||q('checkout').hidden){e.preventDefault();return}const ref='PDM-'+crypto.randomUUID().slice(0,8).toUpperCase();
@@ -459,6 +459,7 @@ q('copyOrder').hidden=q('sendHelp').hidden=true;submit.disabled=true;submit.text
 try{
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
 const result=await r.json();if(!r.ok||!result.ref)throw Error();
+if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();location.assign(dest.href);return}
 f.replaceChildren();const p=document.createElement('p');p.textContent='Bedankt! Je aanvraag '+result.ref+' is verstuurd. Kijk in je mailbox en spamfolder. Pain du Mie bevestigt de beschikbaarheid en betaling apart.';f.append(p);bar.firstChild.textContent='Nieuwe bestelling';bar.firstChild.onclick=bar.lastChild.onclick=()=>location.reload();
 }catch{
 q('copyOrder').hidden=q('sendHelp').hidden=false;q('sendHelp').textContent='Verzending niet bevestigd. Controleer je mailbox of bel 0498 48 22 56 voor je opnieuw aanvraagt.';submit.disabled=false;submit.textContent='Opnieuw proberen';
@@ -466,6 +467,16 @@ q('copyOrder').hidden=q('sendHelp').hidden=false;q('sendHelp').textContent='Verz
 }
 location.href='mailto:paindumie.bazel@gmail.com?cc='+encodeURIComponent(f.elements.email.value)+'&subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(msg);
 };
+const oid=new URLSearchParams(location.search).get('order');
+if(/^[a-f0-9-]{36}$/.test(oid||'')){
+const note=document.createElement('p');bar.before(note);note.setAttribute('role','status');note.style.cssText='padding:14px;background:#fff2db;color:#432a21';
+note.textContent='We controleren je betaling…';
+async function status(n){
+try{const result=await (await fetch(endpoint+'?order='+oid)).json();
+if(result.state==='sent'){note.textContent='Betaling ontvangen · '+result.ref+'. Controleer je mailbox.';history.replaceState(null,'',location.pathname);return}
+if(n<6){setTimeout(()=>status(n+1),2500);return}}catch{}
+note.textContent='Betaling nog niet bevestigd. Controleer je bank en mailbox of bel 0498 48 22 56 voor je opnieuw betaalt.'}
+status(0)}
 if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
 })();
 ;(()=>{
