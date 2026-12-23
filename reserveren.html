@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="nl-BE"><head>
+<script>if(location.pathname==='/reserveren.html')history.replaceState(history.state,'','/reserveren'+location.search+location.hash)</script>
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport">
 <title>Reserveer een tafel · Pain du Mie Bazel</title>
@@ -42,27 +43,27 @@
 </svg>
 <header class="hdr" id="hdr">
 <div class="wrap">
-<a aria-label="Pain du Mie, naar de homepagina" class="brand" href="index.html"><img alt="Pain du Mie" height="341" src="img/logo-head.webp" width="360"></a>
+<a aria-label="Pain du Mie, naar de homepagina" class="brand" href="/"><img alt="Pain du Mie" height="341" src="img/logo-head.webp" width="360"></a>
 <nav aria-label="Hoofdmenu" class="nav">
-<a href="index.html">Home</a>
-<a href="kaart.html">Kaart</a>
-<a href="over-ons.html">Over ons</a>
-<a aria-current="page" href="reserveren.html">Reserveren</a>
-<a href="contact.html">Contact</a>
+<a href="/">Home</a>
+<a href="/kaart">Kaart</a>
+<a href="/over-ons">Over ons</a>
+<a aria-current="page" href="/reserveren">Reserveren</a>
+<a href="/contact">Contact</a>
 </nav>
 <div class="hdr-cta">
-<a class="btn btn-brick" href="reserveren.html"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
+<a class="btn btn-brick" href="/reserveren"><svg aria-hidden="true"><use href="#i-cal"></use></svg>Reserveer een tafel</a>
 <button aria-controls="drawer" aria-expanded="false" aria-label="Menu openen" class="burger" id="burger"><span></span><span></span></button>
 </div>
 </div>
 </header>
 <div aria-hidden="true" class="drawer wall" id="drawer">
 <nav aria-label="Mobiel menu">
-<a href="index.html">Home</a>
-<a href="kaart.html">Kaart</a>
-<a href="over-ons.html">Over ons</a>
-<a aria-current="page" href="reserveren.html">Reserveren</a>
-<a href="contact.html">Contact</a>
+<a href="/">Home</a>
+<a href="/kaart">Kaart</a>
+<a href="/over-ons">Over ons</a>
+<a aria-current="page" href="/reserveren">Reserveren</a>
+<a href="/contact">Contact</a>
 </nav>
 <div class="d-meta"><span>Kruibekestraat 58, Bazel</span><a href="tel:+32498482256">0498 48 22 56</a></div>
 </div>
@@ -136,7 +137,7 @@
 <div class="fld"><input autocomplete="email" id="fMail" inputmode="email" placeholder=" " required="" type="email"><label for="fMail">E-mail</label><div class="err">Vul een geldig e-mailadres in.</div></div>
 <div class="fld full"><textarea id="fNote" placeholder=" "></textarea><label for="fNote">Opmerking, bv. kinderstoel of allergie (optioneel)</label></div>
 <input aria-hidden="true" autocomplete="off" class="hp" id="fHp" tabindex="-1">
-<label class="check full"><input id="fOk" type="checkbox"> <span>Ik ga akkoord met de <a href="algemene-voorwaarden.html#reservaties" target="_blank">voorwaarden</a> en het <a href="privacy.html" target="_blank">privacybeleid</a>.</span></label>
+<label class="check full"><input id="fOk" type="checkbox"> <span>Ik ga akkoord met de <a href="/algemene-voorwaarden#reservaties" target="_blank">voorwaarden</a> en het <a href="/privacy" target="_blank">privacybeleid</a>.</span></label>
 <div class="form-error full" id="okErr">Vink het vakje aan om je reservatie te versturen.</div>
 </div>
 </div>
@@ -176,14 +177,14 @@
 </div>
 </div>
 <div class="ftr-cols">
-<div><h4>Pain du Mie</h4><ul><li><a href="index.html">Home</a></li>
-<li><a href="kaart.html">Kaart</a></li>
-<li><a href="over-ons.html">Over ons</a></li>
-<li><a href="reserveren.html">Reserveren</a></li>
-<li><a href="contact.html">Contact</a></li></ul></div>
+<div><h4>Pain du Mie</h4><ul><li><a href="/">Home</a></li>
+<li><a href="/kaart">Kaart</a></li>
+<li><a href="/over-ons">Over ons</a></li>
+<li><a href="/reserveren">Reserveren</a></li>
+<li><a href="/contact">Contact</a></li></ul></div>
 <div><h4>Bezoek</h4><p>Kruibekestraat 58<br>9150 Bazel</p><p style="margin-top:10px"><a href="tel:+32498482256">0498 48 22 56</a><br><a href="mailto:paindumie.bazel@gmail.com">paindumie.bazel@gmail.com</a></p></div>
 <div><h4>Openingsuren</h4><dl class="ftr-hours" data-hours=""></dl></div>
-<div><h4>Info</h4><ul><li><a href="algemene-voorwaarden.html">Algemene voorwaarden</a></li><li><a href="privacy.html">Privacybeleid</a></li><li><a href="kaart.html#desserts">Allergenen: vraag het ons</a></li></ul></div>
+<div><h4>Info</h4><ul><li><a href="/algemene-voorwaarden">Algemene voorwaarden</a></li><li><a href="/privacy">Privacybeleid</a></li><li><a href="/kaart#desserts">Allergenen: vraag het ons</a></li></ul></div>
 </div>
 <div class="ftr-bot">
 <span>© <span data-year=""></span> Pain du Mie BV, BTW BE 1010.363.975</span>
@@ -226,4 +227,4 @@
 <script defer="" src="assets/js/reserve.js"></script>
 
 
-<script defer src="assets/js/decor.js"></script><script defer src="assets/js/orders.js?v=244e8b"></script></body></html>
+<script defer src="assets/js/decor.js"></script><script defer src="assets/js/orders.js?v=dffc147b"></script></body></html>
