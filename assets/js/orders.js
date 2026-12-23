@@ -67,6 +67,26 @@ const skin=document.createElement('style');skin.textContent=`
 .pdm-links svg{width:17px}
 }
 @media(prefers-reduced-motion:no-preference){#shop[open]{animation:shopIn .32s var(--ease)}@keyframes shopIn{from{opacity:0;transform:translateY(14px)}}}
+
+#shop .shopIntro{position:relative;padding-right:39%;min-height:145px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;perspective:600px}
+#shop .shopIntro .bake{width:37%;height:auto;position:absolute;right:2%;top:50%;transform:translateY(-47%) rotateY(-12deg);filter:drop-shadow(3px 12px 8px #17080488)}
+#shop .gift{background:radial-gradient(ellipse at 10% 110%,#a75932,transparent 70%),#482818;transform-origin:center}
+#shop .gift:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 35%,#fff5cd30,transparent 65%);transform:translateX(-100%)}
+#drawer{justify-content:safe flex-end}
+@media(max-width:620px){#shop .shopIntro{min-height:122px;padding-right:38%}#shop .shopIntro strong{font-size:26px}#shop .shopIntro small{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){
+#shop[open] .bake g[style]{animation:bakeLayer .85s var(--ease) both}
+#shop[open] .shopIntro .bake{animation:bakeFloat 5s ease-in-out infinite alternate}
+#shop[open] .gift{animation:giftOpen .6s var(--ease) both}
+#shop[open] .gift:after{animation:foil 1.45s ease-out .25s}
+#shop[open] #products .line,#shop[open] .bill{animation:rowIn .35s var(--ease) backwards}
+#shop .shopQty button:active{transform:scale(.88)}
+@keyframes bakeLayer{from{transform:translateY(var(--lift));opacity:0}to{transform:none;opacity:1}}
+@keyframes bakeFloat{to{transform:translateY(-53%) rotateY(12deg) rotateZ(4deg)}}
+@keyframes giftOpen{from{opacity:0;transform:perspective(650px) rotateX(-15deg) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes foil{to{transform:translateX(100%)}}
+@keyframes rowIn{from{opacity:0;transform:translateY(7px)}}
+}
 `;document.head.append(skin);
 const icon=gift=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(gift?'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8':'M2 9h20l-3 11H5zM6 9l4-6M18 9l-4-6M10 13v3M14 13v3')+'"/></svg>';
 bar.lastChild.innerHTML=icon(true)+'Cadeaubon';
@@ -79,13 +99,31 @@ nav.querySelector('a[href="contact.html"]')?.before(a)
 const title=document.querySelector('#broodjes .k-title');
 if(title){const b=document.createElement('button');b.type='button';b.className='shopTrigger';b.innerHTML=icon(false)+'Broodjes bestellen';b.onclick=()=>openShop(false);title.after(b)}
 
+const sandwich=`<svg class="bake" viewBox="0 0 240 158" aria-hidden="true">
+<defs>
+<linearGradient id="crust" x2=".2" y2="1"><stop stop-color="#fff1bc"/><stop offset=".37" stop-color="#efb457"/><stop offset=".78" stop-color="#c47528"/><stop offset="1" stop-color="#8e4119"/></linearGradient>
+<linearGradient id="crumb" x2="0" y2="1"><stop stop-color="#fff2b8"/><stop offset="1" stop-color="#dfa55d"/></linearGradient>
+<linearGradient id="leaf" x2=".3" y2="1"><stop stop-color="#d4d973"/><stop offset=".6" stop-color="#859339"/><stop offset="1" stop-color="#475726"/></linearGradient>
+<linearGradient id="fold" x2=".15" y2="1"><stop stop-color="#ffceae"/><stop offset=".47" stop-color="#dd8060"/><stop offset="1" stop-color="#9d4131"/></linearGradient>
+<g id="slice"><ellipse rx="35" ry="12" cy="5" fill="#912c18"/><ellipse rx="35" ry="11" fill="#f06437"/><ellipse rx="29" ry="8" fill="#c73b20" stroke="#ff9e62" stroke-width="2"/><path d="M-14 -6Q0 3 19 -6M-12 5Q0 -2 14 6" fill="none" stroke="#ffa17a" stroke-width="3"/></g>
+</defs>
+<g transform="rotate(-12 120 80)">
+<g style="--lift:12px"><path fill="url(#crust)" d="M17 86Q9 116 38 124Q120 139 201 120Q224 114 222 85Z"/><ellipse cx="120" cy="89" rx="103" ry="22" fill="url(#crumb)"/></g>
+<g style="--lift:-7px"><path d="M16 81Q4 90 22 96Q18 110 43 102Q50 118 72 102Q79 94 93 108Q110 120 121 103Q130 94 147 107Q166 117 172 103Q176 93 198 101Q212 108 214 95Q238 88 215 78L133 64Z" fill="url(#leaf)" stroke="#657732" stroke-width="2"/></g>
+<g style="--lift:-16px"><path fill="url(#fold)" d="M24 72Q7 98 54 93T114 97Q148 102 161 92T211 91Q226 88 214 71L131 59Z"/><path fill="#ffe187" d="M19 73L79 105L116 85L167 101L223 74L143 53Z"/><path fill="#eca53f" d="M19 73L79 105L116 85L79 100Z"/></g>
+<g style="--lift:-24px"><use href="#slice" x="55" y="71"/><use href="#slice" x="122" y="74"/><use href="#slice" x="184" y="69"/></g>
+<g style="--lift:-34px"><path fill="url(#leaf)" d="M14 62Q1 75 29 76Q39 65 54 75T85 76Q97 65 109 76T142 75Q151 66 172 74T204 71Q238 79 218 55Z"/>
+<path fill="url(#crust)" d="M16 57C30 17 74 25 99 23C125 18 153 22 177 23Q217 25 224 54C229 78 24 83 16 62Z"/>
+<path d="M61 29Q81 34 85 60Q77 42 48 34M115 24Q138 36 137 57Q127 35 101 27M165 26Q190 37 187 53Q172 32 150 26" fill="#a8531f"/>
+<path d="M50 34Q70 38 78 53M102 27Q122 35 131 51M151 26Q171 34 180 47" fill="none" stroke="#ffe0a0" stroke-width="5" stroke-linecap="round"/>
+<path d="M31 52l4 -2m9 10 5 1m36 -28 4 2m4 18 6 -1m10 -10 3 2m40 8 5 -2m-11 -16 4 1m47 9 5 2m-29 12 4 1m-72 3 4 -1" stroke="#ffe9b2" stroke-width="3" stroke-linecap="round"/></g></g></svg>`;
 const items=[['Smos kaas',550],['Smos ham',570],['Smos kaas en ham',600],['Smos krab',700],['Smos preparé',600],['Smos kip curry',600],['Smos tonijn',650],['Martino',600],['Tonijntino',650],['Zalm, kruidenkaas en waterkers',700]];
 const euro=c=>(c/100).toLocaleString('nl-BE',{style:'currency',currency:'EUR'});
 const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label','Bestellen bij Pain du Mie');document.body.append(d);
 d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading">Bestellen</span><button type="button" aria-label="Sluiten">×</button></header>
 <form method="dialog">
 <div class="switcher" id="switcher"><button type="button" id="foodTab">${icon(false)}Broodjes</button><button type="button" id="giftTab">${icon(true)}Cadeaubon</button></div>
-<section id="foodPane"><div class="shopIntro"><strong>Vers belegd, voor jou.</strong><small>Afhalen in Bazel · Kies je broodjes en aantallen.</small></div><div id="products"></div></section>
+<section id="foodPane"><div class="shopIntro">${sandwich}<strong>Vers belegd, voor jou.</strong><small>Afhalen in Bazel · Kies je broodjes en aantallen.</small></div><div id="products"></div></section>
 <section id="giftPane" hidden><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
 <label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
 <label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
@@ -109,7 +147,7 @@ const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',yea
 const days={};
 for(let i=0;i<30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
 q('day').onchange=()=>{const h=days[q('day').value];if(h){q('hour').min=h[0];q('hour').max=h[1]}q('hour').setCustomValidity('')};q('day').onchange();q('hour').oninput=()=>q('hour').setCustomValidity('');
-items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
+items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.style.animationDelay=(i*30)+'ms';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
 const prices=[...d.querySelectorAll('[data-value]')];
 q('valueGift').oninput=()=>{const v=Number(q('valueGift').value);q('giftPrice').textContent=v>0?euro(v*100):'Kies je bedrag';prices.forEach(b=>b.classList.toggle('on',+b.dataset.value===v))};
 prices.forEach(b=>b.onclick=()=>{q('valueGift').value=b.dataset.value;q('valueGift').oninput()});q('valueGift').oninput();
