@@ -166,22 +166,46 @@
 </div></div>
 </div>
 <div aria-hidden="true" class="stack" id="stack">
+<style>
+#stack{width:100%;min-width:0;display:grid;place-items:center;height:auto;align-self:center}
+#stack .stack-inner{position:relative;inset:auto;width:min(100%,560px);height:auto;transform:perspective(950px) rotateY(calc((var(--ry,-12) + 12)*.38deg)) rotateX(calc((var(--rx,5) - 5)*.45deg));transition:transform .45s ease-out!important}
+#stack .hotcakes{display:block;width:100%;height:auto;overflow:visible}
+#stack .tagline{position:static;text-align:center;opacity:1;margin:0;color:#f6e1ca}
+#stack .cakeLayer{--show:clamp(0,calc((var(--sp) - var(--delay))*4),1);opacity:var(--show);transform:translateY(calc((var(--show) - 1)*52px))}
+#stack .vapour{stroke:#fff4db;stroke-width:3;fill:none;stroke-linecap:round;animation:pdmRise 3.8s ease-in-out infinite;opacity:0}
+@keyframes pdmRise{0%{transform:translateY(14px)}42%{opacity:.36}100%{transform:translate(6px,-22px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#stack .stack-inner,#stack .cakeLayer{transform:none!important;opacity:1}#stack .vapour{animation:none}}
+</style>
 <div class="stack-inner">
-<svg aria-hidden="true" class="ring3d" viewBox="0 0 300 300"><defs><path d="M150,150 m-126,0 a126,126 0 1,1 252,0 a126,126 0 1,1 -252,0" id="ck-ring"></path></defs><text><textPath href="#ck-ring" lengthAdjust="spacing" textLength="770">GOOD FOOD • GOOD MOOD • GOOD FOOD • GOOD MOOD •</textPath></text></svg>
-<div class="ck"></div>
-<div class="ck"></div>
-<div class="ck"></div>
-<div class="ck"></div>
-<div class="ck-top">
-<svg class="syr" viewBox="0 0 200 200"><path d="M100 8c46 0 84 21 84 47 0 15-11 23-11 36 0 14 12 18 12 31 0 12-10 17-10 27 0 9 7 14 7 22 0 6-5 10-12 10-8 0-12-8-20-8s-11 9-20 9-13-10-22-10-12 11-22 11-13-12-22-12-12 10-21 10c-8 0-13-5-13-12 0-10 8-15 8-25 0-12-11-17-11-30 0-14 12-19 12-33 0-13-10-21-10-36C29 29 54 8 100 8z"></path></svg>
-<span class="ck-butter"></span>
-</div>
-<svg aria-hidden="true" class="ck-steam" viewBox="0 0 120 140">
-<path d="M28 132c14-16-12-28 2-44s-8-26 6-42" style="--sd:0s"></path>
-<path d="M60 132c15-18-12-30 3-47s-8-27 7-44" style="--sd:.7s"></path>
-<path d="M92 132c14-16-12-28 2-44s-8-26 6-42" style="--sd:1.4s"></path>
-</svg>
-</div>
+<svg class="hotcakes" viewBox="0 0 560 390" aria-hidden="true">
+<defs>
+<linearGradient id="crust"><stop stop-color="#773109"/><stop offset=".08" stop-color="#cc7023"/><stop offset=".26" stop-color="#ffce80"/><stop offset=".47" stop-color="#e48b35"/><stop offset=".8" stop-color="#aa4a12"/><stop offset="1" stop-color="#532006"/></linearGradient>
+<radialGradient id="toast" fx=".33" fy=".27"><stop stop-color="#ffc16b"/><stop offset=".58" stop-color="#d4721c"/><stop offset=".9" stop-color="#af480c"/><stop offset=".97" stop-color="#e88f32"/><stop offset="1" stop-color="#ffcf79"/></radialGradient>
+<linearGradient id="maple" x2=".22" y2="1"><stop stop-color="#682000"/><stop offset=".25" stop-color="#d76405"/><stop offset=".49" stop-color="#963300"/><stop offset=".65" stop-color="#4c1300"/><stop offset="1" stop-color="#bb4803"/></linearGradient>
+<linearGradient id="cream" x2=".5" y2="1"><stop stop-color="#fffdec"/><stop offset="1" stop-color="#ffdb78"/></linearGradient>
+<filter id="crumb" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".095 .21" numOctaves="3" seed="23" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="3" intercept="-1"/><feFuncG type="linear" slope="3" intercept="-1"/><feFuncB type="linear" slope="3" intercept="-1"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter>
+<g id="baked">
+<ellipse cy="28" rx="195" ry="76" fill="#381300" opacity=".8"/>
+<path fill="url(#crust)" d="M-200 0H200V18C202 58 112 100 0 98S-201 62-200 18Z"/>
+<ellipse rx="200" ry="78" fill="url(#toast)"/>
+<ellipse rx="196" ry="75" fill="#fff" style="mix-blend-mode:soft-light" opacity=".62" filter="url(#crumb)" clip-path="url(#surface)"/>
+<path fill="none" stroke="#ffe0a2" stroke-width="2" opacity=".56" d="M-198 8Q-178 64-43 77"/>
+</g>
+<clipPath id="surface"><ellipse rx="196" ry="75"/></clipPath>
+</defs>
+<ellipse cx="280" cy="292" rx="239" ry="85" fill="#150803" opacity=".45"/>
+<ellipse cx="280" cy="273" rx="246" ry="88" fill="#98735a"/>
+<ellipse cx="280" cy="266" rx="248" ry="88" fill="#f3e5ce" stroke="#fff9ee" stroke-width="4"/>
+<ellipse cx="280" cy="270" rx="222" ry="76" fill="#bb9671"/>
+<g class="cakeLayer" style="--delay:0"><use href="#baked" transform="translate(280 238) rotate(1) scale(1.04 1)"/></g><g class="cakeLayer" style="--delay:0.13"><use href="#baked" transform="translate(275 209) rotate(-2) scale(1.014 1)"/></g><g class="cakeLayer" style="--delay:0.26"><use href="#baked" transform="translate(284 180) rotate(1) scale(0.988 1)"/></g><g class="cakeLayer" style="--delay:0.39"><use href="#baked" transform="translate(279 151) rotate(-1) scale(0.9620000000000001 1)"/></g>
+<g class="cakeLayer" style="--delay:.49">
+<path fill="url(#maple)" stroke="#782800" stroke-width="2" d="M151 148C145 119 207 123 229 108S334 96 352 115S432 122 417 158Q413 169 426 186C436 198 422 212 424 231S406 251 409 225Q416 192 378 198C315 208 319 177 277 201S243 220 243 252C244 269 234 274 238 294C243 319 215 322 218 297C228 264 201 254 212 227S211 198 181 191S164 173 151 148Z"/>
+<path fill="none" stroke="#ffce7e" stroke-width="4" stroke-linecap="round" opacity=".8" d="M162 142Q166 133 204 128M222 213Q215 230 222 247M225 296l-1 7M413 186q12 5 4 25M296 190q12-5 24-2"/>
+<ellipse cx="279" cy="150" rx="65" ry="22" fill="#5a1700" opacity=".48"/>
+<path fill="#ebaa3a" d="M225 128L333 119V137Q335 142 328 145L272 163Q266 165 260 162L229 148Q225 146 225 142Z"/>
+<path fill="url(#cream)" stroke="#fff5c3" stroke-width="2" d="M229 124L287 107Q292 106 298 108L330 118Q337 122 329 126L271 145Q266 147 260 144L228 131Q222 127 229 124Z"/>
+<path class="vapour" d="M226 92C245 67 200 65 228 33"/><path class="vapour" style="animation-delay:-1.3s" d="M280 83C303 59 257 48 284 18"/><path class="vapour" style="animation-delay:-2.5s" d="M340 96C365 68 315 66 343 37"/>
+</g></svg></div>
 <span class="tagline">Groter dan je bord.</span>
 </div>
 </div>
