@@ -87,14 +87,43 @@ const skin=document.createElement('style');skin.textContent=`
 @keyframes foil{to{transform:translateX(100%)}}
 @keyframes rowIn{from{opacity:0;transform:translateY(7px)}}
 }
+
+main .pdm-links.pdm-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,370px);gap:10px;padding:0;margin:20px auto}
+main .hero-copy .pdm-links.pdm-links{margin:24px auto 0}
+main .pdm-links.pdm-links button,main .hero-copy .pdm-links.pdm-links button{width:100%;height:50px;padding:0 10px;background:var(--brick);color:white;border:1px solid transparent;box-shadow:0 3px 9px #35170815;font:500 17px/1 var(--sans);gap:9px;white-space:nowrap}
+main .pdm-links.pdm-links button:last-child,main .hero-copy .pdm-links.pdm-links button:last-child{background:var(--cream);border-color:#d6b79c;color:var(--choc)}
+main .pdm-links.pdm-links button:hover{background:var(--brick-d);color:white}
+main .pdm-links.pdm-links button:last-child:hover{background:#ffe5bd;color:var(--choc)}
+.hero-copy .hero-actions.secondaryLinks{margin:14px auto 0;gap:22px}
+.hero-copy .secondaryLinks a.btn{padding:6px 0 4px;color:var(--cream);border-radius:0;background:transparent;border-bottom:1px solid #fff8;font:400 16px var(--sans)}
+.hero-copy .secondaryLinks a:hover{color:#ffdc9d}
+@media(max-width:600px){
+main .pdm-links.pdm-links{gap:8px;max-width:340px}
+main .pdm-links.pdm-links button,main .hero-copy .pdm-links.pdm-links button{height:47px;font-size:15px;gap:6px;padding:0 4px}
+.hero-copy .secondaryLinks a.btn{font-size:14px}
+.hero-copy .hero-actions.secondaryLinks{gap:14px;margin-top:8px}
+#shop{overflow-x:hidden;overscroll-behavior:contain;max-height:96svh;max-height:96dvh}
+#shop button{touch-action:manipulation;min-height:44px}
+#shop .line>span,#shop .line>div{min-width:0}
+#shop #products .line>span{overflow-wrap:anywhere}
+#shop #day,#shop #hour{width:100%;min-width:0;min-height:48px}
+#shop #checkout{padding-bottom:env(safe-area-inset-bottom)}
+#shop #review{font-size:15px;padding-inline:14px}
+#shop #basket .line{font-size:15px}
+#shop .switcher button{font-size:15px}
+}
+@media(max-width:360px){#shop .switcher svg{display:none}main .pdm-links svg{width:15px}#shop .shopQty b{min-width:20px}#shop .shopIntro strong{font-size:22px}}
 `;document.head.append(skin);
+const heroActions=document.querySelector('.hero-actions');
+if(heroActions){heroActions.before(bar);heroActions.classList.add('secondaryLinks')}
+else{const intro=bar.parentElement.querySelector(':scope > .lede,:scope > p[data-e="t2"],:scope > .meta');if(intro)intro.after(bar)}
 const icon=gift=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(gift?'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8':'M2 9h20l-3 11H5zM6 9l4-6M18 9l-4-6M10 13v3M14 13v3')+'"/></svg>';
 bar.lastChild.innerHTML=icon(true)+'Cadeaubon';
 for(const nav of document.querySelectorAll('.hdr .nav,#drawer nav')){
 for(const gift of [false,true]){
 const a=document.createElement('a');a.textContent=gift?'Cadeaubon':'Bestellen';a.href=gift?'#cadeaubon':'#bestellen';a.className='shopLink';
 a.onclick=e=>{e.preventDefault();const burger=document.getElementById('burger');if(burger?.getAttribute('aria-expanded')==='true')burger.click();openShop(gift)};
-nav.querySelector('a[href="contact.html"]')?.before(a)
+nav.querySelector('a[href="/contact"],a[href="contact.html"]')?.before(a)
 }}
 const title=document.querySelector('#broodjes .k-title');
 if(title){const b=document.createElement('button');b.type='button';b.className='shopTrigger';b.innerHTML=icon(false)+'Broodjes bestellen';b.onclick=()=>openShop(false);title.after(b)}
@@ -131,7 +160,7 @@ d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading"
 <div id="bill" class="bill" hidden><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
 <div id="checkout" hidden><div id="pickup"><strong class="shopTitle">Afhalen in Bazel</strong><label>Gewenste afhaaldag<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><label>Gewenst uur<input type="time" id="hour"></label><small>Kruibekestraat 58, 9150 Bazel</small></div>
 <strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
-<p>Je aanvraag komt rechtstreeks bij Pain du Mie terecht. We nemen zelf contact op voor de bevestiging en betaling. Je betaalt nu niets. Een aanvraag is geen geldige cadeaubon.</p>
+<p>Je betaalt nu niets.</p>
 <small>Vragen? Bel 0498 48 22 56. <a style="text-decoration:underline" href="mailto:paindumie.bazel@gmail.com">Hulp nodig?</a></small>
 <button type="submit">Aanvraag versturen</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></div></div><div id="dock" class="dock" hidden><strong id="dockPrice"></strong><button type="button" id="review">Bekijk mandje</button></div></form>`;
 const q=id=>d.querySelector('#'+id), f=d.querySelector('form'), counts=items.map(()=>0), gifts=[];
@@ -153,7 +182,14 @@ q('valueGift').oninput=()=>{const v=Number(q('valueGift').value);q('giftPrice').
 prices.forEach(b=>b.onclick=()=>{q('valueGift').value=b.dataset.value;q('valueGift').oninput()});q('valueGift').oninput();
 q('recipient').oninput=()=>q('preview').textContent=q('recipient').value?'Voor '+q('recipient').value:'Voor iemand bijzonder';
 q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.reportValidity();v.required=false;if(!ok)return;gifts.push({price:Number(v.value)*100,name:q('recipient').value.trim(),wish:q('wish').value.trim()});q('recipient').value=q('wish').value='';q('recipient').oninput();render();review()};
-let summary='';
+let summary='',payOnline=false;
+function instructions(){
+const food=counts.some(Boolean),gift=gifts.length>0;
+q('checkout').querySelector('p').textContent=payOnline?
+'Na betaling ontvang je een overzicht per mail.'+(gift?' Je cadeaubon zit in de bijlage.':'')+(food?' We bevestigen je afhaaluur apart.':''):
+(food?'We nemen contact op om je afhaalmoment en betaling te bevestigen.':'We nemen contact op om de betaling van je cadeaubon te regelen.')+' Je betaalt nu niets.'+(gift?' Je ontvangt de cadeaubon na betaling.':'');
+f.querySelector('[type=submit]').textContent=payOnline?'Betalen met Mollie':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
+}
 function render(){
 const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
 q('basket').replaceChildren();
@@ -161,7 +197,7 @@ function line(s,remove){lines.push(s);const row=document.createElement('div');ro
 counts.forEach((v,i)=>{if(v){sum+=v*items[i][1];line(v+' × '+items[i][0]+' · '+euro(v*items[i][1]),()=>{counts[i]=0;q('products').children[i].querySelector('b').textContent=0})}});
 gifts.forEach((g,i)=>{sum+=g.price;line('Cadeaubon '+euro(g.price)+(g.name?' voor '+g.name:'')+(g.wish?' — '+g.wish:''),()=>gifts.splice(i,1))});
 q('total').textContent='Totaal · '+euro(sum);summary=lines.join('\n')+'\n'+q('total').textContent;
-q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hidden=!sum;
+instructions();q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hidden=!sum;
 bar.firstChild.innerHTML=icon(false)+(sum?'Mandje ('+(n+gifts.length)+')':'Bestellen');
 bar.firstChild.onclick=()=>{openShop(false);if(sum)review()};
 q('dockPrice').textContent=euro(sum);q('dock').hidden=!sum||!q('bill').hidden;
@@ -173,7 +209,7 @@ const endpoint='https://pain-du-mie-orders.giannismarleotech.workers.dev/';
 const submit=f.querySelector('[type=submit]');
 let requestId=crypto.randomUUID();
 fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active){
-submit.textContent=data.pay?'Betalen met Mollie':'Aanvraag versturen';q('checkout').querySelector('p').textContent='We nemen contact op om je aanvraag en betaling te bespreken. Je betaalt nu niets. Dit is geen betaalbewijs of geldige bon.';if(data.pay)q('checkout').querySelector('p').textContent='Na betaling ontvang je een e-mail met het overzicht en eventuele cadeaubonnen. Pain du Mie bevestigt je afhaaluur apart.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
+payOnline=!!data.pay;instructions()}}).catch(()=>{});
 f.onsubmit=async e=>{
 if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
 if(!summary||q('checkout').hidden){e.preventDefault();return}e.preventDefault();if(submit.disabled)return;{
