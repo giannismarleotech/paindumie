@@ -152,11 +152,11 @@ const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label'
 d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading">Bestellen</span><button type="button" aria-label="Sluiten">×</button></header>
 <form method="dialog">
 <div class="switcher" id="switcher"><button type="button" id="foodTab">${icon(false)}Broodjes</button><button type="button" id="giftTab">${icon(true)}Cadeaubon</button></div>
-<section id="foodPane"><div class="shopIntro">${sandwich}<strong>Vers belegd, voor jou.</strong><small>Afhalen in Bazel · Kies je broodjes en aantallen.</small></div><div id="products"></div></section>
+<section id="foodPane" style="padding-top:16px"><div class="shopIntro">${sandwich}<strong>Vers belegd, voor jou.</strong><small>Afhalen in Bazel · Kies je broodjes en aantallen.</small></div><div id="products"></div></section>
 <section id="giftPane" hidden><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
 <label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
-<label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
-<button type="button" id="addGift">Voeg cadeaubon toe</button></section>
+<small>Na betaling krijg je een digitale bon met QR-code en een unieke code. Toon de bon bij je bezoek.</small><label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
+<button type="button" id="addGift">Verder met deze bon</button></section>
 <div id="bill" class="bill" hidden><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
 <div id="checkout" hidden><div id="pickup"><strong class="shopTitle">Afhalen in Bazel</strong><label>Gewenste afhaaldag<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><label>Gewenst uur<input type="time" id="hour"></label><small>Kruibekestraat 58, 9150 Bazel</small></div>
 <strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
@@ -166,11 +166,19 @@ d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading"
 const q=id=>d.querySelector('#'+id), f=d.querySelector('form'), counts=items.map(()=>0), gifts=[];
 d.querySelector('header button').onclick=()=>d.close();
 let lastGift=false;
-function review(){q('foodPane').hidden=q('giftPane').hidden=q('switcher').hidden=q('dock').hidden=true;q('bill').hidden=false;q('shopHeading').textContent='Mijn mandje';d.scrollTop=0;}
+const savedFood=items.map(()=>0), savedGifts=[],keys=[crypto.randomUUID(),crypto.randomUUID()];
+d.setAttribute('aria-labelledby','shopHeading');
+function review(){q('foodPane').hidden=q('giftPane').hidden=q('switcher').hidden=q('dock').hidden=true;q('bill').hidden=false;q('shopHeading').textContent=lastGift?'Jouw cadeaubon':'Mijn mandje';d.scrollTop=0;}
 q('review').onclick=review;q('backShop').onclick=()=>tab(lastGift);
-function tab(g){lastGift=g;q('shopHeading').textContent=g?'Cadeaubon':'Broodjes bestellen';q('switcher').hidden=false;q('bill').hidden=true;q('dock').hidden=q('checkout').hidden;q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').setAttribute('aria-pressed',String(g));q('foodTab').setAttribute('aria-pressed',String(!g));q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
-q('giftTab').onclick=()=>tab(true);q('foodTab').onclick=()=>tab(false);
-function openShop(g){if(!q("bill")){location.reload();return}tab(g);d.showModal();d.scrollTop=0}
+function tab(g){lastGift=g;q('shopHeading').textContent=g?'Cadeaubon':'Broodjes bestellen';q('switcher').hidden=true;q('bill').hidden=true;q('dock').hidden=q('checkout').hidden;q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').setAttribute('aria-pressed',String(g));q('foodTab').setAttribute('aria-pressed',String(!g));q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
+
+function openShop(g){if(!q("bill")){location.reload();return}if(submit.disabled)return;
+if(lastGift!==g){
+if(lastGift){savedGifts.splice(0,savedGifts.length,...gifts);gifts.length=0;counts.splice(0,counts.length,...savedFood)}
+else{savedFood.splice(0,savedFood.length,...counts);counts.fill(0);gifts.splice(0,gifts.length,...savedGifts)}
+}
+requestId=keys[+g];tab(g);render();q('review').textContent=g?'Bekijk bon':'Bekijk mandje';q('backShop').textContent=g?'Nog een bon toevoegen':'Verder kiezen';q('bill').querySelector('.shopTitle').textContent=g?'Overzicht':'Jouw broodjes';
+d.showModal();d.scrollTop=0}
 bar.firstChild.onclick=()=>openShop(false);bar.lastChild.onclick=()=>openShop(true);
 const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 const days={};
@@ -198,8 +206,8 @@ counts.forEach((v,i)=>{if(v){sum+=v*items[i][1];line(v+' × '+items[i][0]+' · '
 gifts.forEach((g,i)=>{sum+=g.price;line('Cadeaubon '+euro(g.price)+(g.name?' voor '+g.name:'')+(g.wish?' — '+g.wish:''),()=>gifts.splice(i,1))});
 q('total').textContent='Totaal · '+euro(sum);summary=lines.join('\n')+'\n'+q('total').textContent;
 instructions();q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hidden=!sum;
-bar.firstChild.innerHTML=icon(false)+(sum?'Mandje ('+(n+gifts.length)+')':'Bestellen');
-bar.firstChild.onclick=()=>{openShop(false);if(sum)review()};
+const qty=lastGift?savedFood.reduce((a,b)=>a+b,0):n;bar.firstChild.innerHTML=icon(false)+(qty?'Mandje ('+qty+')':'Bestellen');
+bar.firstChild.onclick=()=>{openShop(false);if(qty)review()};
 q('dockPrice').textContent=euro(sum);q('dock').hidden=!sum||!q('bill').hidden;
 counts.forEach((v,i)=>q('products').children[i].classList.toggle('chosen',!!v));
 if(!sum&&!q('bill').hidden)tab(lastGift);
@@ -212,13 +220,13 @@ fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active)
 payOnline=!!data.pay;instructions()}}).catch(()=>{});
 f.onsubmit=async e=>{
 if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
-if(!summary||q('checkout').hidden){e.preventDefault();return}e.preventDefault();if(submit.disabled)return;{
+if(q('bill').hidden||!summary||q('checkout').hidden){e.preventDefault();return}e.preventDefault();if(submit.disabled)return;{
 q('sendHelp').hidden=true;submit.disabled=true;submit.textContent='Bezig met versturen…';
 try{
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
 const result=await r.json();if(!r.ok||!result.ref)throw Error();
 if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();location.assign(dest.href);return}
-const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;q('shopHeading').textContent='Aanvraag ontvangen';f.replaceChildren();const p=document.createElement('p');p.className='receipt';p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' is goed ontvangen. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?'\nGewenst afhaalmoment: '+qHour:'');f.append(p);bar.firstChild.textContent='Nieuwe bestelling';bar.firstChild.onclick=bar.lastChild.onclick=()=>location.reload();
+const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;q('shopHeading').textContent='Aanvraag ontvangen';f.hidden=true;const p=document.createElement('p');p.className='receipt';p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' is goed ontvangen. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?'\nGewenst afhaalmoment: '+qHour:'');d.append(p);p.style.padding='22px';d.scrollTop=0;d.addEventListener('close',()=>{p.remove();f.hidden=false;submit.disabled=false;counts.fill(0);gifts.length=0;keys[+lastGift]=crypto.randomUUID();f.reset();q('day').onchange();q('products').querySelectorAll('b').forEach(b=>b.textContent='0');tab(lastGift);render()},{once:true});
 }catch{
 q('sendHelp').hidden=false;q('sendHelp').textContent='We konden je aanvraag niet bevestigen. Controleer je gegevens of bel 0498 48 22 56. Probeer opnieuw met dezelfde gegevens.';submit.disabled=false;submit.textContent='Opnieuw proberen';
 }return;
