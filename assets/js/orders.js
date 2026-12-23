@@ -1,35 +1,120 @@
 ;(()=>{const C=window.PDM,bar=document.querySelector('.pdm-links');if(!C||!bar)return;
 const old=document.getElementById('shop');if(old){old.close();old.remove()}
+
+const skin=document.createElement('style');skin.textContent=`
+.pdm-links.pdm-links{gap:10px;background:transparent;align-items:center}
+.pdm-links.pdm-links button,.shopTrigger{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 16px var(--sans);line-height:1.15;border:1px solid var(--brick);background:var(--brick);color:var(--paper);border-radius:40px;padding:12px 19px;cursor:pointer;transition:background .25s,transform .25s}
+.pdm-links.pdm-links button:last-child{background:var(--cream);color:var(--brick-d)}
+.hero-copy .pdm-links.pdm-links button{background:#281b15b8;color:#fff4db;border-color:#ffe8b788;backdrop-filter:blur(8px)}
+.pdm-links.pdm-links button:last-child:before{display:none}
+.pdm-links.pdm-links button:hover,.shopTrigger:hover{background:#f3d9ae;color:var(--choc);transform:translateY(-2px)}
+.pdm-links svg,.shopTrigger svg,#shop svg{height:21px;width:21px;flex-shrink:0}
+.nav .shopLink{color:var(--brick);font-weight:550}
+.hdr .nav{gap:clamp(12px,1.45vw,24px)}
+#drawer .shopLink{color:#f3d4a0}
+#drawer{overflow-y:auto}
+#drawer nav a{font-size:clamp(23px,4.8vh,44px)}
+#broodjes .shopTrigger{margin:0 auto 25px;display:flex}
+#shop{font:400 16px/1.45 var(--sans);background:var(--paper);border-radius:26px;width:min(670px,96vw);max-height:min(92dvh,940px);box-shadow:0 24px 90px #160c0955;color:var(--choc);scrollbar-width:thin;scrollbar-color:#cdb79c transparent}
+#shop::backdrop{background:#21160f99;backdrop-filter:blur(5px)}
+#shop header{padding:14px 26px;background:var(--cream);font:600 31px/1.1 var(--serif);z-index:4}
+#shop header img{width:44px;height:44px;object-fit:contain}
+#shop header span{flex:1;margin-left:6px}
+#shop form{padding:0 28px 20px}
+#shop button{font:500 16px var(--sans);color:var(--brick-d);transition:background .2s,color .2s}
+#shop button:hover,#shop button.on,#shop #addGift,#shop #review,#shop button[type=submit]{background:var(--brick);color:white}
+#shop button:focus-visible,#shop :is(input,textarea,select):focus{outline:2px solid var(--caramel);outline-offset:3px}
+#shop .switcher{display:flex;gap:5px;margin:18px 0;background:var(--cream);border-radius:35px;padding:5px}
+#shop .switcher button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 5px}
+#shop .shopIntro{background:linear-gradient(90deg,#24150fe6,#28170c55),url('img/counter.jpg') center 53%/cover;color:#fff6e8;border-radius:17px;padding:25px 20px;margin:0 0 6px}
+#shop .shopIntro strong,#shop .shopTitle{font:600 clamp(28px,4vw,36px)/1.1 var(--serif);display:block;margin:0 0 6px;letter-spacing:-.4px}
+#shop .shopIntro small{color:#fce2bd;font-size:15px}
+#shop .line{border-color:#e4d7c8;padding:11px 0}
+#shop #products .line>span{font-size:18px;font-weight:500;line-height:1.27}
+#shop #products small{font:400 15px var(--sans);color:#78513a}
+#shop .shopQty{border-radius:32px;background:var(--cream);gap:0;flex-shrink:0}
+#shop .shopQty button,#shop #basket button,#shop header button{width:43px;min-height:43px;padding:0;line-height:1;font-size:22px;flex-shrink:0}
+#shop .shopQty b{font-weight:500;text-align:center;min-width:28px}
+#shop .shopQty button:last-child{border:1px solid #dcbba6}
+#shop #products .chosen{color:var(--brick)}
+#shop #products .chosen button:last-child{color:white;background:var(--brick)}
+#shop .gift{position:relative;background:radial-gradient(ellipse at 10% 110%,#a75932,transparent 70%),#482818;box-shadow:inset 0 0 0 7px #ffffff08,inset 0 0 0 8px #f4d2a274;padding:25px;text-align:center;font:500 16px var(--sans);color:#ffe7c0;overflow:hidden}
+#shop .gift strong{display:block;font:400 55px/1.2 var(--script)}
+#shop .gift b{display:block;font:600 34px var(--serif);color:white}
+#shop .gift em{display:block;font:italic 20px var(--serif);margin-top:5px}
+#shop .amounts{display:flex;gap:7px;margin:16px 0}
+#shop .amounts button{flex:1;padding:8px 3px}
+#shop label{font:500 16px var(--sans);color:var(--choc)}
+#shop input,#shop textarea,#shop select{font:400 16px var(--sans);border:1px solid #d7c6b5;border-radius:12px;background:white;color:var(--ink);padding:12px;max-width:100%}
+#shop #addGift,#shop button[type=submit]{width:100%;padding:14px}
+#shop .bill{padding-top:16px}
+#shop #total{font:600 26px var(--serif);margin-bottom:10px}
+#shop #checkout p{color:#674633;font:400 15px/1.45 var(--sans);background:var(--cream);padding:16px;border-radius:13px}
+#shop #checkout small{font:400 15px var(--sans)}
+#shop .dock{display:flex;align-items:center;justify-content:space-between;gap:9px;position:sticky;bottom:-1px;margin:0 -28px -20px;padding:13px 28px max(14px,env(safe-area-inset-bottom));background:#f4ece2;border-top:1px solid #dccabc;z-index:3}
+#shop .dock strong{font:600 24px var(--serif)}
+#shop #review{padding:12px 19px}
+#shop .back{margin:15px 0}
+#shop .receipt{padding:25px 5px;line-height:1.65}
+#shop #sendHelp{color:#883313;margin-top:12px}
+@media(max-width:1050px){.hdr .nav{font-size:14px;gap:10px}.hdr .wrap{gap:10px}}
+@media(max-width:620px){
+#shop{width:100vw;max-width:100vw;max-height:96dvh;margin:auto 0 0;border-radius:22px 22px 0 0}
+#shop header{font-size:25px;padding:10px 15px}#shop form{padding:0 16px 15px}#shop .dock{margin:0 -16px -15px;padding-inline:16px}#shop .switcher{margin:12px 0}
+#shop .switcher button{font-size:15px}#shop .shopIntro{padding:17px}
+#shop #products .line>span{font-size:16px}
+.pdm-links.pdm-links{gap:6px}.pdm-links.pdm-links button{font-size:14px;gap:5px;padding:12px 11px}
+.pdm-links svg{width:17px}
+}
+@media(prefers-reduced-motion:no-preference){#shop[open]{animation:shopIn .32s var(--ease)}@keyframes shopIn{from{opacity:0;transform:translateY(14px)}}}
+`;document.head.append(skin);
+const icon=gift=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="'+(gift?'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6 -4 12 8C18 -4 23 8 12 8':'M2 9h20l-3 11H5zM6 9l4-6M18 9l-4-6M10 13v3M14 13v3')+'"/></svg>';
+bar.lastChild.innerHTML=icon(true)+'Cadeaubon';
+for(const nav of document.querySelectorAll('.hdr .nav,#drawer nav')){
+for(const gift of [false,true]){
+const a=document.createElement('a');a.textContent=gift?'Cadeaubon':'Bestellen';a.href=gift?'#cadeaubon':'#bestellen';a.className='shopLink';
+a.onclick=e=>{e.preventDefault();const burger=document.getElementById('burger');if(burger?.getAttribute('aria-expanded')==='true')burger.click();openShop(gift)};
+nav.querySelector('a[href="contact.html"]')?.before(a)
+}}
+const title=document.querySelector('#broodjes .k-title');
+if(title){const b=document.createElement('button');b.type='button';b.className='shopTrigger';b.innerHTML=icon(false)+'Broodjes bestellen';b.onclick=()=>openShop(false);title.after(b)}
+
 const items=[['Smos kaas',550],['Smos ham',570],['Smos kaas en ham',600],['Smos krab',700],['Smos preparé',600],['Smos kip curry',600],['Smos tonijn',650],['Martino',600],['Tonijntino',650],['Zalm, kruidenkaas en waterkers',700]];
 const euro=c=>(c/100).toLocaleString('nl-BE',{style:'currency',currency:'EUR'});
 const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label','Bestellen bij Pain du Mie');document.body.append(d);
-d.innerHTML=`<header>Mijn winkelmandje<button type="button" aria-label="Sluiten">×</button></header>
+d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading">Bestellen</span><button type="button" aria-label="Sluiten">×</button></header>
 <form method="dialog">
-<div class="line"><button type="button" id="foodTab">Broodjes</button><button type="button" id="giftTab">Cadeaubon</button></div>
-<section id="foodPane"><p>Kies je broodjes om af te halen in Bazel.</p><div id="products"></div></section>
-<section id="giftPane" hidden><div class="gift">Pain du Mie · Cadeaubon<br><span id="preview">Voor iemand bijzonder</span></div>
-<label>Bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
+<div class="switcher" id="switcher"><button type="button" id="foodTab">${icon(false)}Broodjes</button><button type="button" id="giftTab">${icon(true)}Cadeaubon</button></div>
+<section id="foodPane"><div class="shopIntro"><strong>Vers belegd, voor jou.</strong><small>Afhalen in Bazel · Kies je broodjes en aantallen.</small></div><div id="products"></div></section>
+<section id="giftPane" hidden><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
+<label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
 <label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
 <button type="button" id="addGift">Voeg cadeaubon toe</button></section>
-<div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
-<div id="checkout" hidden><div id="pickup"><label>Gewenste afhaaldag<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><label>Gewenst uur<input type="time" id="hour"></label><small>Kruibekestraat 58, 9150 Bazel</small></div>
-<label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
+<div id="bill" class="bill" hidden><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
+<div id="checkout" hidden><div id="pickup"><strong class="shopTitle">Afhalen in Bazel</strong><label>Gewenste afhaaldag<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><label>Gewenst uur<input type="time" id="hour"></label><small>Kruibekestraat 58, 9150 Bazel</small></div>
+<strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
 <p>Je aanvraag komt rechtstreeks bij Pain du Mie terecht. We nemen zelf contact op voor de bevestiging en betaling. Je betaalt nu niets. Een aanvraag is geen geldige cadeaubon.</p>
 <small>Vragen? Bel 0498 48 22 56. <a style="text-decoration:underline" href="mailto:paindumie.bazel@gmail.com">Hulp nodig?</a></small>
-<button type="submit">Aanvraag versturen</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></form>`;
+<button type="submit">Aanvraag versturen</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></div></div><div id="dock" class="dock" hidden><strong id="dockPrice"></strong><button type="button" id="review">Bekijk mandje</button></div></form>`;
 const q=id=>d.querySelector('#'+id), f=d.querySelector('form'), counts=items.map(()=>0), gifts=[];
 d.querySelector('header button').onclick=()=>d.close();
-function tab(g){q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
+let lastGift=false;
+function review(){q('foodPane').hidden=q('giftPane').hidden=q('switcher').hidden=q('dock').hidden=true;q('bill').hidden=false;q('shopHeading').textContent='Mijn mandje';d.scrollTop=0;}
+q('review').onclick=review;q('backShop').onclick=()=>tab(lastGift);
+function tab(g){lastGift=g;q('shopHeading').textContent=g?'Cadeaubon':'Broodjes bestellen';q('switcher').hidden=false;q('bill').hidden=true;q('dock').hidden=q('checkout').hidden;q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').setAttribute('aria-pressed',String(g));q('foodTab').setAttribute('aria-pressed',String(!g));q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
 q('giftTab').onclick=()=>tab(true);q('foodTab').onclick=()=>tab(false);
-function openShop(g){tab(g);d.showModal();d.scrollTop=0}
+function openShop(g){if(!q("bill")){location.reload();return}tab(g);d.showModal();d.scrollTop=0}
 bar.firstChild.onclick=()=>openShop(false);bar.lastChild.onclick=()=>openShop(true);
 const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 const days={};
 for(let i=0;i<30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
 q('day').onchange=()=>{const h=days[q('day').value];if(h){q('hour').min=h[0];q('hour').max=h[1]}q('hour').setCustomValidity('')};q('day').onchange();q('hour').oninput=()=>q('hour').setCustomValidity('');
-items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.max(0,counts[i]+(j?1:-1));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
-q('recipient').oninput=()=>q('preview').textContent=q('recipient').value||'Voor iemand bijzonder';
-q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.reportValidity();v.required=false;if(!ok)return;gifts.push({price:Number(v.value)*100,name:q('recipient').value.trim(),wish:q('wish').value.trim()});q('recipient').value=q('wish').value='';q('recipient').oninput();render();q('basket').scrollIntoView({block:'nearest'})};
+items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
+const prices=[...d.querySelectorAll('[data-value]')];
+q('valueGift').oninput=()=>{const v=Number(q('valueGift').value);q('giftPrice').textContent=v>0?euro(v*100):'Kies je bedrag';prices.forEach(b=>b.classList.toggle('on',+b.dataset.value===v))};
+prices.forEach(b=>b.onclick=()=>{q('valueGift').value=b.dataset.value;q('valueGift').oninput()});q('valueGift').oninput();
+q('recipient').oninput=()=>q('preview').textContent=q('recipient').value?'Voor '+q('recipient').value:'Voor iemand bijzonder';
+q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.reportValidity();v.required=false;if(!ok)return;gifts.push({price:Number(v.value)*100,name:q('recipient').value.trim(),wish:q('wish').value.trim()});q('recipient').value=q('wish').value='';q('recipient').oninput();render();review()};
 let summary='';
 function render(){
 const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
@@ -39,7 +124,11 @@ counts.forEach((v,i)=>{if(v){sum+=v*items[i][1];line(v+' × '+items[i][0]+' · '
 gifts.forEach((g,i)=>{sum+=g.price;line('Cadeaubon '+euro(g.price)+(g.name?' voor '+g.name:'')+(g.wish?' — '+g.wish:''),()=>gifts.splice(i,1))});
 q('total').textContent='Totaal · '+euro(sum);summary=lines.join('\n')+'\n'+q('total').textContent;
 q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hidden=!sum;
-bar.firstChild.textContent='Bestellen'+(sum?' ('+(n+gifts.length)+')':'');
+bar.firstChild.innerHTML=icon(false)+(sum?'Mandje ('+(n+gifts.length)+')':'Bestellen');
+bar.firstChild.onclick=()=>{openShop(false);if(sum)review()};
+q('dockPrice').textContent=euro(sum);q('dock').hidden=!sum||!q('bill').hidden;
+counts.forEach((v,i)=>q('products').children[i].classList.toggle('chosen',!!v));
+if(!sum&&!q('bill').hidden)tab(lastGift);
 }
 render();
 const endpoint='https://pain-du-mie-orders.giannismarleotech.workers.dev/';
@@ -55,11 +144,12 @@ try{
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
 const result=await r.json();if(!r.ok||!result.ref)throw Error();
 if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();location.assign(dest.href);return}
-const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;f.replaceChildren();const p=document.createElement('p');p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' staat bij Pain du Mie in het dashboard. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?'\nGewenst afhaalmoment: '+qHour:'');f.append(p);bar.firstChild.textContent='Nieuwe bestelling';bar.firstChild.onclick=bar.lastChild.onclick=()=>location.reload();
+const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;q('shopHeading').textContent='Aanvraag ontvangen';f.replaceChildren();const p=document.createElement('p');p.className='receipt';p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' is goed ontvangen. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?'\nGewenst afhaalmoment: '+qHour:'');f.append(p);bar.firstChild.textContent='Nieuwe bestelling';bar.firstChild.onclick=bar.lastChild.onclick=()=>location.reload();
 }catch{
 q('sendHelp').hidden=false;q('sendHelp').textContent='We konden je aanvraag niet bevestigen. Controleer je gegevens of bel 0498 48 22 56. Probeer opnieuw met dezelfde gegevens.';submit.disabled=false;submit.textContent='Opnieuw proberen';
 }return;
 }
 };
+f.addEventListener('keydown',e=>{if(e.key==='Enter'&&q('bill').hidden&&e.target.tagName==='INPUT')e.preventDefault()});
 if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
 })();
