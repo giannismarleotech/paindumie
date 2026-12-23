@@ -435,13 +435,27 @@ q('pickup').hidden=!n;q('hour').required=q('day').required=!!n;q('checkout').hid
 bar.firstChild.textContent='Bestellen'+(sum?' ('+(n+gifts.length)+')':'');
 }
 render();
-f.onsubmit=e=>{
+const endpoint='https://pain-du-mie-orders.giannismarleotech.workers.dev/';
+const submit=f.querySelector('[type=submit]');
+let active=false;
+fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active){active=true;submit.textContent='Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
+f.onsubmit=async e=>{
 if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
 if(!summary||q('checkout').hidden){e.preventDefault();return}const ref='PDM-'+crypto.randomUUID().slice(0,8).toUpperCase();
 e.preventDefault();const body=ref+'\n'+summary+(q('pickup').hidden?'':'\nAfhalen: '+q('day').value+' '+q('hour').value);
 const subject='Pain du Mie · '+(gifts.length?'Cadeaubon'+(q('pickup').hidden?'':' en broodjes'):'Broodjes')+' · '+ref;
 const msg=body+'\nNaam: '+f.elements.Naam.value+'\nE-mail: '+f.elements.email.value+'\nTelefoon: '+f.elements.Telefoon.value+'\nGraag de beschikbaarheid en betaling bevestigen.';
 q('copyOrder').value=msg;q('copyOrder').hidden=q('sendHelp').hidden=false;
+if(active){
+q('copyOrder').hidden=q('sendHelp').hidden=true;submit.disabled=true;submit.textContent='Bezig met versturen…';
+try{
+const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
+const result=await r.json();if(!r.ok||!result.ref)throw Error();
+f.replaceChildren();const p=document.createElement('p');p.textContent='Bedankt! Je aanvraag '+result.ref+' is verstuurd. Kijk in je mailbox en spamfolder. Pain du Mie bevestigt de beschikbaarheid en betaling apart.';f.append(p);bar.firstChild.textContent='Nieuwe bestelling';bar.firstChild.onclick=bar.lastChild.onclick=()=>location.reload();
+}catch{
+q('copyOrder').hidden=q('sendHelp').hidden=false;q('sendHelp').textContent='Verzending niet bevestigd. Controleer je mailbox of bel 0498 48 22 56 voor je opnieuw aanvraagt.';submit.disabled=false;submit.textContent='Opnieuw proberen';
+}return;
+}
 location.href='mailto:paindumie.bazel@gmail.com?cc='+encodeURIComponent(f.elements.email.value)+'&subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(msg);
 };
 if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
