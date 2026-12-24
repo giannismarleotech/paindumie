@@ -105,3 +105,27 @@ body .reveal.photo{clip-path:none;opacity:0;transform:translateY(10px);transitio
 body .reveal.photo.in{opacity:1;transform:none}
 body .reveal.photo img{transform:none}
 }
+
+/* Keep navigation contrast independent of the page behind it. */
+body #hdr.hdr,body.menu-open #hdr.hdr{
+  background:#f4ece2;color:#2b211c;box-shadow:0 1px 0 #3a241924;
+  transition:transform .32s cubic-bezier(.22,.7,.25,1)
+}
+body.menu-open #hdr .brand img{filter:none}
+#hdr:has(:focus-visible){transform:none}
+#hdr .nav a{color:#2b211c;font-weight:450;white-space:nowrap;transition:color .16s ease}
+#hdr .nav a.shopLink{color:#83381f;font-weight:550}
+#hdr .nav a:is([aria-current="page"],:hover,:focus-visible,:active){color:#752f18}
+#hdr .nav a[aria-current="page"]{font-weight:600}
+#hdr .nav a:after{height:2px;bottom:2px;transition:transform .23s var(--ease)}
+#hdr .nav a:focus-visible:after{transform:scaleX(1)}
+#hdr :is(a,button):focus-visible{outline:2px solid #752f18;outline-offset:3px}
+#hdr .hdr-cta .btn-brick{color:white;background:#934325}
+#hdr .hdr-cta .btn-brick:is(:hover,:active,:focus-visible){color:white;background:#71311b}
+#drawer.drawer{background:#261b16;color:#fff6e8}
+#drawer nav a{color:#fff6e8;min-height:44px;display:flex;align-items:center}
+#drawer nav a.shopLink{color:#ffdcab}
+#drawer nav a:is([aria-current="page"],:hover,:active,:focus-visible){color:#ffd28a;text-decoration:underline;text-underline-offset:.14em;text-decoration-thickness:1px}
+#drawer a:focus-visible{outline:2px solid #ffdcab;outline-offset:2px}
+#drawer .d-meta{color:#f4dfc9}
+@media(max-height:620px){#drawer.drawer{padding:84px 22px 18px}#drawer .d-meta{margin-top:16px;gap:6px}}
