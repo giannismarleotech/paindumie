@@ -26,17 +26,39 @@
 <style>
 .pdm-welcome{display:none}
 @media(prefers-reduced-motion:no-preference){
-html.pdm-arrival .pdm-welcome{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;pointer-events:none;background:radial-gradient(ellipse at center,#fff9ed,#f2e4d1);animation:pdmOpen 1.08s cubic-bezier(.44,0,.2,1) both}
-.pdm-welcome img{width:clamp(124px,32vw,184px);height:auto;animation:pdmStamp .94s cubic-bezier(.22,.75,.22,1) both}
-.pdm-arrival .hero .hero-copy :is(.eyebrow-pdm,h1,.script){animation-delay:.64s}
-@keyframes pdmOpen{0%,55%{opacity:1}100%{opacity:0;visibility:hidden}}
-@keyframes pdmStamp{from{opacity:0;transform:translateY(12px) scale(.89)}40%,70%{opacity:1;transform:none}to{opacity:0;transform:translateY(-9px) scale(1.025)}}
+html.pdm-arrival .pdm-welcome{display:grid;place-items:center;position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at center,#fff9ed,#f2e4d1);touch-action:pan-y;animation:pdmOpen 2.15s cubic-bezier(.44,0,.2,1) both}
+.pdm-welcome img{width:clamp(146px,40vw,195px);height:auto;animation:pdmStamp 2.08s cubic-bezier(.22,.75,.22,1) both}
+.pdm-arrival .hero .hero-copy :is(.eyebrow-pdm,h1,.script){animation-delay:1.55s}
+html.pdm-arrival:not(.pdm-ready) .pdm-welcome,html.pdm-arrival:not(.pdm-ready) .pdm-welcome img{animation-play-state:paused}
+.pdm-welcome:after{content:"";position:absolute;top:calc(50% + clamp(84px,22vw,108px));width:80px;height:1px;background:#a44c2d;transform:scaleX(0)}
+.pdm-ready .pdm-welcome:after{animation:pdmFlourish 1.65s ease both}
+@keyframes pdmFlourish{0%,16%{transform:scaleX(0)}65%,100%{transform:scaleX(1)}}
+@keyframes pdmOpen{0%,68%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes pdmStamp{from{opacity:0;transform:translateY(12px) scale(.89)}23%,75%{opacity:1;transform:none}to{opacity:0;transform:translateY(-9px) scale(1.025)}}
 }
 </style>
-<script>if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('pdm-arrival');const dismissWelcome=()=>document.documentElement.classList.remove('pdm-arrival');for(const type of ['pointerdown','keydown','wheel'])addEventListener(type,dismissWelcome,{once:true,passive:true});addEventListener('DOMContentLoaded',()=>setTimeout(dismissWelcome,1350),{once:true})}</script>
+<script>
+if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const root=document.documentElement;
+ const dismiss=()=>root.classList.remove('pdm-arrival','pdm-ready');
+ root.classList.add('pdm-arrival');
+ for(const type of ['pointerdown','keydown','wheel'])addEventListener(type,dismiss,{once:true,passive:true});
+ setTimeout(dismiss,3350);
+}
+</script>
 </head>
 <body class="page-index">
 <div class="pdm-welcome" aria-hidden="true"><img src="img/logo-head.webp" width="360" height="341" alt="" fetchpriority="high"></div>
+<script>
+(()=>{
+ const root=document.documentElement,welcome=document.querySelector('.pdm-welcome'),logo=welcome.querySelector('img');
+ if(!root.classList.contains('pdm-arrival'))return;
+ const start=()=>{if(root.classList.contains('pdm-arrival'))root.classList.add('pdm-ready')};
+ if(logo.complete)start();else logo.addEventListener('load',start,{once:true});
+ setTimeout(start,650);
+ welcome.addEventListener('animationend',e=>{if(e.animationName==='pdmOpen')root.classList.remove('pdm-arrival','pdm-ready')});
+})();
+</script>
 <a class="skip" href="#main">Naar de inhoud</a>
 <svg aria-hidden="true" height="0" style="position:absolute" width="0">
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3s-7.6-4.6-7.6-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.6 2.7c0 5.6-7.6 10.2-7.6 10.2z" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"></path></symbol>
