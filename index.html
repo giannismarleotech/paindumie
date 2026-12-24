@@ -21,6 +21,8 @@
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Pain du Mie","description":"Bakkerij en tearoom in Bazel","image":"img/counter.jpg","telephone":"+32498482256","email":"paindumie.bazel@gmail.com","servesCuisine":["Bakkerij","Desserts","Koffie"],"acceptsReservations":"True","menu":"/kaart","address":{"@type":"PostalAddress","streetAddress":"Kruibekestraat 58","postalCode":"9150","addressLocality":"Bazel","addressCountry":"BE"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Thursday"],"opens":"07:00","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday","Sunday"],"opens":"07:00","closes":"18:00"}],"sameAs":["https://www.facebook.com/p/PainduMie-Bakkerij-Tearoom-61587728842605/"]}
 </script>
 <link href="assets/css/atelier.css?v=2412" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/serve.css">
+<script defer src="/assets/js/serve.js"></script>
 </head>
 <body class="page-index">
 <a class="skip" href="#main">Naar de inhoud</a>
@@ -118,7 +120,12 @@
 <button aria-pressed="false" data-v="2" type="button">2 stuks</button>
 </div></div>
 </div>
-<figure class="plate-photo"><img src="img/crepes-1536.webp" srcset="img/crepes-720.webp 720w, img/crepes-1536.webp 1536w, img/crepes-3840.webp 3840w" sizes="(max-width: 700px) 90vw, (max-width: 980px) 620px, (max-width: 1450px) 46vw, 680px" loading="lazy" decoding="async" width="1536" height="1024" alt="Dunne pannenkoeken met warme chocoladesaus, crumble en vanille-ijs"></figure>
+<figure class="pdm-serve">
+<div class="pdm-stage">
+<video width="896" height="672" muted playsinline preload="none" poster="/img/ganache.webp" data-src="/img/ganache.mp4" aria-label="Pannenkoeken landen op een bord met chocoladesaus, crumble en vanille-ijs."></video>
+</div>
+<figcaption><button hidden type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v6h6M3.3 11a9 9 0 1 1 1.6 6.3"/></svg><span>Animatie afspelen</span></button></figcaption>
+</figure>
 </div>
 <div class="specials" id="homeSpecials">
 <article class="special oreo" data-s="Oreo Madness reuzepannenkoek pannenkoek Warme chocoladesaus en Oreo crumble."><svg aria-hidden="true" class="drip" preserveAspectRatio="none" viewBox="0 0 300 92"><path d="M0 0H300V34C290 34 288 52 280 52C272 52 272 30 262 30C250 30 252 70 240 70C228 70 232 36 218 36C206 36 206 48 196 48C186 48 188 28 176 28C164 28 166 82 152 82C138 82 142 38 128 38C116 38 116 54 106 54C96 54 98 30 86 30C74 30 76 62 64 62C52 62 54 34 42 34C30 34 32 50 22 50C12 50 12 32 0 32Z" fill="currentColor"></path></svg><span aria-hidden="true" class="crumbs"></span>
