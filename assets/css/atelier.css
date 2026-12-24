@@ -64,3 +64,44 @@ main .hero .hero-copy .hero-actions .btn,main .hero .hero-copy .pdm-links.pdm-li
 .legal-grid>*{min-width:0}.legal,.k-sec{overflow-wrap:anywhere}
 .k-title h2{font-size:clamp(25px,8.5vw,39px);max-width:100%}
 }
+/* One steady navigation height, compositor-only transitions */
+body .hdr .wrap,body .hdr.solid .wrap{height:70px;transition:none}
+body .hdr .brand img,body .hdr.solid .brand img{height:54px;transition:transform .32s ease}
+body .hdr.solid .brand img{transform:scale(.92)}
+body .hdr{transition:transform .32s cubic-bezier(.22,.7,.25,1),background-color .22s}
+body .hdr.solid,body .hdr.always,body .k-bar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--cream)}
+body.menu-open .hdr{background:transparent}
+body .drawer{clip-path:none;opacity:0;transform:translateY(-12px);transition:opacity .22s,transform .28s var(--ease),visibility 0s .28s}
+body.menu-open .drawer{clip-path:none;transform:none;opacity:1;transition:opacity .21s,transform .28s var(--ease)}
+body .drawer nav a:nth-child(n){transition:transform .3s var(--ease),opacity .24s;transition-delay:0s}
+body.menu-open .drawer nav a:nth-child(n){transition-delay:.045s}
+body .m-cta{transition:transform .32s var(--ease)}
+@keyframes pdmDrift{from{transform:scale(1.025) translate3d(-.65%,0,0)}to{transform:scale(1.082) translate3d(1.1%,-.6%,0)}}
+@keyframes pdmLens{from{scale:1.02;translate:-.6% 0}to{scale:1.075;translate:1% -.8%}}
+@keyframes pdmLift{from{translate:0 -3px;rotate:-.6deg}to{translate:0 4px;rotate:.65deg}}
+@keyframes pdmBreathe{from{opacity:.68}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+body .hero .hero-frame>img{animation:pdmDrift 13s ease-in-out infinite alternate}
+body .hero .seal svg.ring{animation:spin 48s linear infinite}
+body .hdr .brand img{animation:pdmLift 5s ease-in-out infinite alternate}
+body .tile img,body .photo>img{animation:pdmLens 9s ease-in-out infinite alternate}
+body .tile:nth-child(even) img,body .split.flip .photo>img{animation-direction:alternate-reverse;animation-duration:12s}
+body .tile:nth-child(3) img{animation-delay:-4s}
+body .k-plates .plate:nth-child(n),body .disc img{animation:pdmLift 5.6s ease-in-out infinite alternate}
+body .k-plates .plate:nth-child(2){animation-delay:-4s}
+body .k-plates .plate:nth-child(3){animation-delay:-2s}
+body .ticker{overflow:hidden}
+body .ticker .ticker-track{animation:tick 68s linear infinite}
+body .status-dot,body .pdm-trim .light{animation:pdmBreathe 2.8s ease-in-out infinite alternate}
+body .pdm-trim .cookie{animation:pdmLift 4.5s ease-in-out infinite alternate;transform-box:fill-box}
+body .pdm-away *,body:has(#shop[open]) :is(.hero-frame,.ticker,.tile,.k-plates,.disc,.photo,.hdr,.pdm-snow) *{animation-play-state:paused!important}
+}
+@media(hover:hover){body .ticker:hover .ticker-track{animation-play-state:paused}}
+@media(max-width:640px){body .hdr .brand img{height:49px}.hero .hero-frame>img{object-position:center}}
+
+@media(prefers-reduced-motion:no-preference){
+body.menu-open :is(.hero-frame,.ticker,.tile,.k-plates,.disc,.photo,.pdm-snow) *{animation-play-state:paused!important}
+body .reveal.photo{clip-path:none;opacity:0;transform:translateY(10px);transition:opacity .42s ease,transform .52s var(--ease)}
+body .reveal.photo.in{opacity:1;transform:none}
+body .reveal.photo img{transform:none}
+}

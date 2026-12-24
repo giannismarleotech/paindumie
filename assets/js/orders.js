@@ -370,26 +370,29 @@ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,n
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
 ['p','n','c','mat'].forEach((name,i)=>{const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,i===3?1:3,gl.FLOAT,false,40,i*12)});
 const view=gl.getUniformLocation(program,'view'),still=matchMedia('(prefers-reduced-motion: reduce)');
-let frame=0,active=false,last=-100,x=0,y=0,start;
+let frame=0,active=false,last=0,x=0,y=0,tx=0,ty=0,time=0;
 function draw(t){
 if(!active||!box.isConnected||document.hidden){frame=0;return}
 frame=still.matches?0:requestAnimationFrame(draw);
-if(frame&&t-last<50)return;
-last=t;start??=t;
-const time=still.matches?0:(t-start)/1000,pan=still.matches?0:Math.min(1,Math.max(-1,(box.getBoundingClientRect().top+box.clientHeight/2-innerHeight/2)/innerHeight));
+const dt=last?Math.min(40,t-last):16;
+last=t;
+if(!still.matches)time+=dt*.001;
+const blend=1-Math.exp(-dt/145);
+x+=(tx-x)*blend;y+=(ty-y)*blend;
+if(still.matches){x=0;y=0;time=0}
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const scale=intro&&!still.matches?1-.28*Math.exp(-time*2):1;
-gl.uniform4f(view,(roll?-.38:.18)+.21*S(time*.83)+pan*.63+x+(intro&&!still.matches?1.1*Math.exp(-time*1.6):0),(roll?.33:.39)+y+.055*S(time*.97),scale*(roll?.68:.72),scale*(roll?1.03:.94));
+gl.uniform4f(view,(roll?-.38:.18)+.17*S(time*.75)+x+(intro&&!still.matches?1.1*Math.exp(-time*1.6):0),(roll?.33:.39)+y+.055*S(time*.97),scale*(roll?.68:.72),scale*(roll?1.03:.94));
 gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
 }
 function resume(){if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(draw)}
-const size=()=>{let w=Math.min(1800,Math.ceil(box.clientWidth*(roll?.46:1)*Math.min(3,devicePixelRatio+1)));if(!w)return;canvas.width=w;canvas.height=Math.round(w*(roll?.66:.695));gl.viewport(0,0,w,canvas.height);resume()};
+const size=()=>{let w=Math.min(650,Math.ceil(box.clientWidth*.46*Math.min(2.5,devicePixelRatio+.5)));if(!w)return;canvas.width=w;canvas.height=Math.round(w*(roll?.66:.695));gl.viewport(0,0,w,canvas.height);resume()};
 canvas.className='food3';canvas.setAttribute('aria-hidden','true');box.prepend(canvas);if(!roll)box.classList.add('fresh');
 const resize=new ResizeObserver(size);resize.observe(box);size();
 const io=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;resume()});io.observe(box);
 document.addEventListener('visibilitychange',resume);still.addEventListener('change',resume);
-box.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!still.matches){let b=box.getBoundingClientRect();x=(e.clientX-b.left)/b.width*.48-.24;y=(e.clientY-b.top)/b.height*.18-.09}});
-box.addEventListener('pointerleave',()=>{x=y=0});
+box.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!still.matches){let b=box.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.32;ty=((e.clientY-b.top)/b.height-.5)*.15}});
+box.addEventListener('pointerleave',()=>{tx=ty=0});
 function cleanup(){io.disconnect();resize.disconnect();document.removeEventListener('visibilitychange',resume);still.removeEventListener('change',resume);active=false;box.classList.remove('fresh');canvas.remove()}
 canvas.addEventListener('webglcontextlost',cleanup);
 if(intro)setTimeout(()=>{cleanup();gl.getExtension('WEBGL_lose_context')?.loseContext()},5500)

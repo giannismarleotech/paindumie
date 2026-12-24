@@ -22,11 +22,18 @@
   const still=new Image();still.src=clip.poster;still.alt=clip.getAttribute('aria-label');still.style='display:block;width:100%;height:auto';clip.replaceWith(still)
  });
  function sync(){
-  if(!visible||document.hidden||!enabled){if(!clip.paused)clip.pause();return}
+  const obstructed=document.body.classList.contains('menu-open')||document.querySelector('#shop[open]');
+  if(!visible||document.hidden||!enabled||obstructed){if(!clip.paused)clip.pause();return}
   if(clip.paused)play()
  }
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:0}).observe(clip);
  else{visible=true;sync()}
  document.addEventListener('visibilitychange',sync);
+ document.addEventListener('DOMContentLoaded',()=>{
+  const changes=new MutationObserver(sync);
+  changes.observe(document.body,{attributes:true,attributeFilter:['class']});
+  const shop=document.getElementById('shop');
+  if(shop)changes.observe(shop,{attributes:true,attributeFilter:['open']});
+ },{once:true});
  motion.addEventListener?.('change',()=>{enabled=!motion.matches&&!navigator.connection?.saveData;sync()});
 })();

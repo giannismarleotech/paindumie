@@ -78,28 +78,36 @@ $$("[data-phone]").forEach(e=>e.textContent = C.phoneLabel);
 $$("[data-mail]").forEach(e=>e.textContent = C.email);
 
 /* header */
-const hdr = $("#hdr"), mCta = $("#mCta"); let lastY = scrollY;
-const resSec = $("#reserveren");
+const hdr=$("#hdr"),mCta=$("#mCta");
+let anchor=Math.max(0,scrollY),down=false,pending=false;
+const covered=new Set();
 function onScroll(){
-  const y = scrollY;
-  hdr.classList.toggle("solid", y > 40);
-  const hide = y > 500 && y > lastY && !document.body.classList.contains("menu-open");
-  hdr.classList.toggle("hide", hide);
-  document.body.classList.toggle("hdr-shown", y > 40 && !hide);
-  if(mCta){
-    /* de knop verdwijnt bij het reservatieblok en bij de footer, zodat ze niets bedekt */
-    let over = false;
-    [resSec, document.querySelector(".ftr")].forEach(el=>{
-      if(!el) return; const r = el.getBoundingClientRect();
-      if(r.top < innerHeight - 40 && r.bottom > 0) over = true;
-    });
-    /* omhoog scrollen? dan even wegschuiven, zodat je alles kan aantikken */
-    const omhoog = y < lastY - 4;
-    mCta.classList.toggle("show", y > innerHeight*.7 && !over && !omhoog);
-  }
-  lastY = y;
+ pending=false;
+ const y=Math.max(0,scrollY);
+ if(y<=40){down=false;anchor=y}
+ else if(Math.abs(y-anchor)>=14){down=y>anchor;anchor=y}
+ const menu=document.body.classList.contains('menu-open');
+ const hide=y>500&&down&&!menu;
+ hdr.classList.toggle('solid',y>40);
+ hdr.classList.toggle('hide',hide);
+ document.body.classList.toggle('hdr-shown',y>40&&!hide);
+ mCta?.classList.toggle('show',down&&y>innerHeight*.7&&!covered.size&&!menu);
 }
-addEventListener("scroll", onScroll, {passive:true}); onScroll();
+function queueScroll(){if(!pending){pending=true;requestAnimationFrame(onScroll)}}
+if(mCta){
+ const coverObserver=new IntersectionObserver(entries=>{
+   for(const e of entries)if(e.isIntersecting)covered.add(e.target);else covered.delete(e.target);
+   queueScroll();
+ },{rootMargin:'0px 0px -40px 0px'});
+ $$('#reserveren,.ftr').forEach(el=>coverObserver.observe(el));
+}
+addEventListener('scroll',queueScroll,{passive:true});
+addEventListener('resize',queueScroll,{passive:true});
+onScroll();
+const nearby=new IntersectionObserver(entries=>{
+ for(const e of entries)e.target.classList.toggle('pdm-away',!e.isIntersecting);
+},{rootMargin:'90px'});
+$$('.hero-frame,.tile,.photo,.k-plates,.ticker,.disc,.res-head,.today').forEach(el=>nearby.observe(el));
 
 const burger = $("#burger"), drawer = $("#drawer");
 function setMenu(open){
@@ -108,7 +116,7 @@ function setMenu(open){
   burger.setAttribute("aria-label", open?"Menu sluiten":"Menu openen");
   drawer.setAttribute("aria-hidden", !open);
   document.documentElement.style.overflow = open ? "hidden" : "";
-  if(open) hdr.classList.remove("hide");
+  if(open){down=false;hdr.classList.remove("hide")}queueScroll();
 }
 burger?.addEventListener("click", ()=>setMenu(!document.body.classList.contains("menu-open")));
 $$("#drawer a").forEach(a=>a.addEventListener("click", ()=>setMenu(false)));
