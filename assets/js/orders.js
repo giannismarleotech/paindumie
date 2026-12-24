@@ -257,6 +257,8 @@ if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash===
 ;(()=>{
 const style=document.createElement('style');
 style.textContent=`
+@media(max-width:640px){.legal-grid>*{min-width:0}.legal,.k-sec{overflow-wrap:anywhere}.k-title h2{font-size:clamp(25px,8.5vw,39px);max-width:100%}main{overflow-x:clip}}
+@media(prefers-reduced-motion:no-preference){.food3.baked{animation:warmPlate 5s ease-in-out infinite alternate}@keyframes warmPlate{from{translate:0 3px}to{translate:0 -4px}}}
 .food3{display:block;width:100%;height:auto;pointer-events:none}
 #stack .stack-inner:has(canvas){transform:none!important;transition:none!important}
 #intro .pk-stage.fresh{animation:none;transform:translateY(8vh);width:min(94vw,64vh,560px);height:auto}
@@ -269,8 +271,8 @@ style.textContent=`
 const {cos:C,sin:S,abs:A,pow:P,PI}=Math,tau=2*PI,sg=(v,n)=>Math.sign(v)*P(A(v),n);
 function model(box,roll,intro){
 const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
-if(!gl)return;
-const program=gl.createProgram();
+if(gl){
+var program=gl.createProgram();
 function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
 shader(gl.VERTEX_SHADER,`
 attribute vec3 p,n,c;
@@ -307,13 +309,14 @@ gl_FragColor=vec4(col,1.);
 }`);
 gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
 gl.useProgram(program);gl.enable(gl.DEPTH_TEST);
-let rnd=78;function rand(){rnd=rnd*16807%2147483647;return rnd/2147483647}
+let rnd=78;var rand=function(){rnd=rnd*16807%2147483647;return rnd/2147483647}
 gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,Uint8Array.from({length:262144},()=>rand()*256));gl.generateMipmap(gl.TEXTURE_2D);
+}else{var rand=Math.random}
 const verts=[],idx=[];
 function grid(w,h,point,m=0){
 const start=verts.length/10;
 for(let j=0;j<=h;j++)for(let i=0;i<=w;i++){
-let u=i/w*tau,v=(j/h-.5)*3.1414;
+let u=i/w*tau,v=(j/h-.5)*Math.PI;
 const [pos,color]=point(u,v),U=point(u+.001,v)[0],V=point(u,v+.001)[0],a=U.map((x,k)=>x-pos[k]),b=V.map((x,k)=>x-pos[k]);
 const normal=a.map((_,k)=>a[(k+1)%3]*b[(k+2)%3]-a[(k+2)%3]*b[(k+1)%3]),len=Math.hypot(...normal)||1;
 verts.push(...pos,...normal.map(x=>x/len),...color,m);
@@ -321,19 +324,19 @@ if(i<w&&j<h){let l=start+j*(w+1)+i;idx.push(l,l+1,l+w+1,l+1,l+w+2,l+w+1)}
 }}
 const tint=(c,t)=>c.map(x=>x*t);
 function oval(x,y,z,w,h,d,c,m=1,e=1,r=0){
-grid(24,12,(u,v)=>{let a=w*sg(C(u)*C(v),e),b=d*sg(S(u)*C(v),e);return [[x+a*C(r)-b*S(r),y+h*sg(S(v),e),z+b*C(r)+a*S(r)],c]},m)}
+grid(w>1?80:24,14,(u,v)=>{let a=w*sg(C(u)*C(v),e),b=d*sg(S(u)*C(v),e);return [[x+a*C(r)-b*S(r),y+h*sg(S(v),e),z+b*C(r)+a*S(r)],c]},m)}
 if(!roll){
-oval(0,-.432,0,1.26,.072,1.26,[.94,.88,.79],2,.68);
-oval(0,-.37,0,1.08,.026,1.08,[.41,.24,.14]);
+oval(0,-.432,0,1.21,.06,1.21,[.94,.88,.79],2,.68);
+oval(0,-.37,0,1.065,.017,1.065,[.53,.39,.27]);
 for(let k=0;k<4;k++)grid(112,38,(u,v)=>{
 let t=S(v),r=(1-k*.018)*P(A(C(v)),.36)*(1+.012*S(5*u+k)+.008*C(13*u-k)+.005*S(21*u));
 let x=r*C(u),z=r*S(u),y=-.26+.181*k+.101*sg(t,.63)+r*(.012*S(4*u+k)+.009*C(8*u-k)+.004*S(18*u+v));
 let toast=Math.min(1,A(t)*1.45),light=k<3?1-.38*Math.max(0,t):1-.34*Math.exp(-r*r*7);
 return [[x+.018*C(k*4),y,z+.018*S(k)],tint([1-.23*toast,.775-.38*toast,.44-.33*toast],light*(.92+.065*S(13*x+5*z)*C(10*z)+.045*S(38*z+23*x)))]});
-grid(96,16,(u,v)=>{let r=(.64+.1*S(5*u)+.07*C(8*u)+.21*P(Math.max(0,C(u-1.95)),24))*C(v);return [[r*C(u),.381+.024*S(v),r*S(u)],[.61,.215,.025]]},2);
+grid(96,16,(u,v)=>{let r=(.64+.1*S(5*u)+.07*C(8*u)+.21*P(Math.max(0,C(u-1.95)),24))*C(v);return [[r*C(u),.381+.024*S(v),r*S(u)],[.49,.132,.014]]},2);
 for(let [a,len] of [[1.94,.54],[.74,.26],[2.67,.33]]){
-grid(24,36,(u,v)=>{let t=v/PI+.5,r=.48+.49*Math.min(1,t*2.7),w=.05+.055*Math.exp(-t*6)+.015*C(9*t),x=w*C(u),z=r+w*S(u)*.6;return [[z*C(a)-x*S(a),.395-len*P(Math.max(0,(t-.32)/.68),1.2)+.018*S(u)*(1-t),z*S(a)+x*C(a)],[.64,.225,.025]]},2);
-oval(.97*C(a),.395-len,.97*S(a),.042,.05,.042,[.61,.2,.018],2)}
+grid(24,36,(u,v)=>{let t=v/PI+.5,r=.48+.467*Math.min(1,t*2.7)+.081*t*len,w=.05+.055*Math.exp(-t*6)+.015*C(9*t),x=w*C(u),z=r+w*S(u)*.6;return [[z*C(a)-x*S(a),.395-len*P(Math.max(0,(t-.32)/.68),1.2)+.018*S(u)*(1-t),z*S(a)+x*C(a)],[.51,.145,.016]]},2);
+oval((.947+.081*len)*C(a),.395-len,(.947+.081*len)*S(a),.047,.051,.047,[.61,.2,.018],2)}
 oval(-.08,.452,.05,.225,.063,.174,[1,.85,.46],1,.21,.38)
 }else{
 for(let side of [-1,1])grid(128,44,(u,v)=>{
@@ -349,6 +352,33 @@ oval(x,.102,0,.29,.027,.421,[1,.76,.26],1,.23,-.33)}
 for(let i=0;i<7;i++)grid(44,14,(u,v)=>{let r=(v/PI+.5),x=r*C(u),z=r*S(u);return [[(i-3)*.338+.27*x,-.041+.045*r*S(8*u+i)+.032*C(16*x+i)+.025*S(22*z),.27+.29*z],tint([.52,.72,.126],.74+.34*r+.13*C(8*u+i))]});
 for(let i=0;i<42;i++){let x=rand()*2.2-1.1,z=rand()*.58-.29;let y=.19+.39*Math.sqrt(Math.max(0,1-P(A(x/1.33),3)-P(z/.48,2)));oval(x,y,z,.027,.012,.014,[1,.84,.56],1,1,rand()*3)}
 }
+function raster(canvas,verts,idx,roll){
+const w=canvas.width=roll?480:960,h=canvas.height=Math.round(w*(roll?.66:.695)),ctx=canvas.getContext('2d'),image=ctx.createImageData(w,h),pixels=image.data,zbuf=new Float32Array(w*h).fill(-10);
+const a=roll?-.47:.19,b=roll?.32:.41,points=[];
+function rotate(x,y,z){const d=S(a)*x+C(a)*z;return [C(a)*x-S(a)*z,C(b)*y-S(b)*d,S(b)*y+C(b)*d]}
+for(let i=0;i<verts.length;i+=10){
+const [x,y,z]=rotate(verts[i],verts[i+1],verts[i+2]),[nx,ny,nz]=rotate(verts[i+3],verts[i+4],verts[i+5]),side=nz<0?-1:1;
+const light=.65+.46*Math.max(0,side*(-.54*nx+.76*ny+.36*nz))+.09*side*ny;
+const shine=(verts[i+9]===2?.86:.07)*P(Math.max(0,side*(-.33*nx+.464*ny+.821*nz)),36)+.09*P(1-A(nz),3);
+points.push([w*.5+x*w*(roll?.34:.36)/(1-z*.085),h*.5-y*h*(roll?.52:.47)/(1-z*.085),z,...verts.slice(i+6,i+9).map(v=>(v*light+shine)*255),verts[i+9]===0?.23:.045])
+}
+for(let t=0;t<idx.length;t+=3){
+const l=points[idx[t]],r=points[idx[t+1]],p=points[idx[t+2]],dx=l[0]-p[0],dy=l[1]-p[1],ex=r[0]-p[0],ey=r[1]-p[1],det=dx*ey-dy*ex;
+if(A(det)<.00001)continue;
+const begin=Math.max(0,Math.floor(Math.min(l[0],r[0],p[0]))),end=Math.min(w,Math.ceil(Math.max(l[0],r[0],p[0]))),bottom=Math.min(h,Math.ceil(Math.max(l[1],r[1],p[1])));
+for(let y=Math.max(0,Math.floor(Math.min(l[1],r[1],p[1])));y<bottom;y++)for(let x=begin;x<end;x++){
+const u=((x-p[0])*ey-(y-p[1])*ex)/det,v=((y-p[1])*dx-(x-p[0])*dy)/det,d=1-u-v;
+if(u<0||v<0||d<0)continue;
+const j=y*w+x,z=u*l[2]+v*r[2]+d*p[2];if(z<=zbuf[j])continue;
+zbuf[j]=z;const grain=1+(Math.random()-.5+.26*S(x*.24+S(y*.7))*C(y*.52))*l[6];
+for(let k=0;k<3;k++)pixels[j*4+k]=(l[3+k]*u+r[3+k]*v+p[3+k]*d)*grain;
+pixels[j*4+3]=255
+}}
+ctx.putImageData(image,0,0)
+}
+
+if(!gl){
+raster(canvas,verts,idx,roll);canvas.className='food3 baked';canvas.setAttribute('aria-hidden','true');box.prepend(canvas);if(!roll)box.classList.add('fresh');return}
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
 gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
 ['p','n','c','mat'].forEach((name,i)=>{const a=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,i===3?1:3,gl.FLOAT,false,40,i*12)});
@@ -362,7 +392,7 @@ last=t;start??=t;
 const time=still.matches?0:(t-start)/1000,pan=still.matches?0:Math.min(1,Math.max(-1,(box.getBoundingClientRect().top+box.clientHeight/2-innerHeight/2)/innerHeight));
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const scale=intro&&!still.matches?1-.28*Math.exp(-time*2):1;
-gl.uniform4f(view,(roll?-.38:.18)+.21*S(time*.83)+pan*.63+x+(intro&&!still.matches?1.1*Math.exp(-time*1.6):0),(roll?.33:.39)+y+.055*S(time*.97),scale*(roll?.68:.72),scale*(roll?1.03:1.04));
+gl.uniform4f(view,(roll?-.38:.18)+.21*S(time*.83)+pan*.63+x+(intro&&!still.matches?1.1*Math.exp(-time*1.6):0),(roll?.33:.39)+y+.055*S(time*.97),scale*(roll?.68:.72),scale*(roll?1.03:.94));
 gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
 }
 function resume(){if(!frame&&active&&!document.hidden)frame=requestAnimationFrame(draw)}
@@ -380,8 +410,3 @@ if(intro)setTimeout(()=>{cleanup();gl.getExtension('WEBGL_lose_context')?.loseCo
 for(const el of document.querySelectorAll('#intro .pk-stage,#stack .stack-inner,#foodPane .shopIntro')){
 const lazy=new IntersectionObserver(([e])=>{if(e.isIntersecting){lazy.disconnect();try{model(el,el.matches('.shopIntro'),el.matches('.pk-stage'))}catch(err){console.warn(err)}}},{rootMargin:'160px'});lazy.observe(el)}
 })();
-if(window===top&&location.search==='?pdm-layout-test=129fa132'){
-const panel=document.createElement('div');panel.style='position:fixed;inset:0;background:#ccc;display:flex;gap:6px;z-index:2147483647;overflow:auto';
-for(const w of [320,390,430]){
-const f=document.createElement('iframe');f.style='border:0;flex:none;width:'+w+'px;height:810px';f.src=location.pathname+'?layout='+w+location.hash;panel.append(f)}
-document.body.append(panel)}
