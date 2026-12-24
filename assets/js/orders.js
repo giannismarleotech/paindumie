@@ -203,7 +203,7 @@ const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',yea
 const days={};
 for(let i=0;i<30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
 q('day').onchange=()=>{const h=days[q('day').value];if(h){q('hour').min=h[0];q('hour').max=h[1]}q('hour').setCustomValidity('')};q('day').onchange();q('hour').oninput=()=>q('hour').setCustomValidity('');
-items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.style.animationDelay=(i*30)+'ms';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
+items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.style.animationDelay=(i*4)+'ms';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
 const prices=[...d.querySelectorAll('[data-value]')];
 q('valueGift').oninput=()=>{const v=Number(q('valueGift').value);q('giftPrice').textContent=v>0?euro(v*100):'Kies je bedrag';prices.forEach(b=>b.classList.toggle('on',+b.dataset.value===v))};
 prices.forEach(b=>b.onclick=()=>{q('valueGift').value=b.dataset.value;q('valueGift').oninput()});q('valueGift').oninput();
@@ -325,20 +325,7 @@ if(i<w&&j<h){let l=start+j*(w+1)+i;idx.push(l,l+1,l+w+1,l+1,l+w+2,l+w+1)}
 const tint=(c,t)=>c.map(x=>x*t);
 function oval(x,y,z,w,h,d,c,m=1,e=1,r=0){
 grid(w>1?80:24,14,(u,v)=>{let a=w*sg(C(u)*C(v),e),b=d*sg(S(u)*C(v),e);return [[x+a*C(r)-b*S(r),y+h*sg(S(v),e),z+b*C(r)+a*S(r)],c]},m)}
-if(!roll){
-oval(0,-.432,0,1.21,.06,1.21,[.94,.88,.79],2,.68);
-oval(0,-.37,0,1.065,.017,1.065,[.53,.39,.27]);
-for(let k=0;k<4;k++)grid(112,38,(u,v)=>{
-let t=S(v),r=(1-k*.018)*P(A(C(v)),.36)*(1+.012*S(5*u+k)+.008*C(13*u-k)+.005*S(21*u));
-let x=r*C(u),z=r*S(u),y=-.26+.181*k+.101*sg(t,.63)+r*(.012*S(4*u+k)+.009*C(8*u-k)+.004*S(18*u+v));
-let toast=Math.min(1,A(t)*1.45),light=k<3?1-.38*Math.max(0,t):1-.34*Math.exp(-r*r*7);
-return [[x+.018*C(k*4),y,z+.018*S(k)],tint([1-.23*toast,.775-.38*toast,.44-.33*toast],light*(.92+.065*S(13*x+5*z)*C(10*z)+.045*S(38*z+23*x)))]});
-grid(96,16,(u,v)=>{let r=(.64+.1*S(5*u)+.07*C(8*u)+.21*P(Math.max(0,C(u-1.95)),24))*C(v);return [[r*C(u),.381+.024*S(v),r*S(u)],[.49,.132,.014]]},2);
-for(let [a,len] of [[1.94,.54],[.74,.26],[2.67,.33]]){
-grid(24,36,(u,v)=>{let t=v/PI+.5,r=.48+.467*Math.min(1,t*2.7)+.081*t*len,w=.05+.055*Math.exp(-t*6)+.015*C(9*t),x=w*C(u),z=r+w*S(u)*.6;return [[z*C(a)-x*S(a),.395-len*P(Math.max(0,(t-.32)/.68),1.2)+.018*S(u)*(1-t),z*S(a)+x*C(a)],[.51,.145,.016]]},2);
-oval((.947+.081*len)*C(a),.395-len,(.947+.081*len)*S(a),.047,.051,.047,[.61,.2,.018],2)}
-oval(-.08,.452,.05,.225,.063,.174,[1,.85,.46],1,.21,.38)
-}else{
+{
 for(let side of [-1,1])grid(128,44,(u,v)=>{
 let x=sg(S(v),.83)*1.33,r=P(A(C(v)),.56),z=r*.48*C(u),s=S(u);
 let cut=Math.exp(-P(8*S(4.55*x+z*2),2))*Math.max(0,s)*Math.max(0,side);
@@ -387,7 +374,7 @@ let frame=0,active=false,last=-100,x=0,y=0,start;
 function draw(t){
 if(!active||!box.isConnected||document.hidden){frame=0;return}
 frame=still.matches?0:requestAnimationFrame(draw);
-if(frame&&t-last<40)return;
+if(frame&&t-last<50)return;
 last=t;start??=t;
 const time=still.matches?0:(t-start)/1000,pan=still.matches?0:Math.min(1,Math.max(-1,(box.getBoundingClientRect().top+box.clientHeight/2-innerHeight/2)/innerHeight));
 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -407,6 +394,6 @@ function cleanup(){io.disconnect();resize.disconnect();document.removeEventListe
 canvas.addEventListener('webglcontextlost',cleanup);
 if(intro)setTimeout(()=>{cleanup();gl.getExtension('WEBGL_lose_context')?.loseContext()},5500)
 }
-for(const el of document.querySelectorAll('#intro .pk-stage,#stack .stack-inner,#foodPane .shopIntro')){
+for(const el of document.querySelectorAll('#foodPane .shopIntro')){
 const lazy=new IntersectionObserver(([e])=>{if(e.isIntersecting){lazy.disconnect();try{model(el,el.matches('.shopIntro'),el.matches('.pk-stage'))}catch(err){console.warn(err)}}},{rootMargin:'160px'});lazy.observe(el)}
 })();

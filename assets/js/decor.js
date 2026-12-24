@@ -53,6 +53,7 @@ art+='<g transform="translate('+x+' 26)"><g class="cookie"><path d="M0 0V57" str
 }
 trim.innerHTML=art+'</svg>';frame.append(trim);
 }
+if(matchMedia("(max-width:980px), (prefers-reduced-motion:reduce)").matches)return;
 const snow=document.createElement('div');snow.className='pdm-snow';snow.setAttribute('aria-hidden','true');
-for(let i=0;i<15;i++){let flake=document.createElement('i');flake.textContent=i%6?'•':'❄';flake.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%8)+'px;animation-duration:'+(13+i%9)+'s;animation-delay:-'+(i*7%21)+'s';snow.append(flake)}document.body.append(snow);
+for(let i=0;i<6;i++){let flake=document.createElement('i');flake.textContent=i%6?'•':'❄';flake.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%8)+'px;animation-duration:'+(13+i%9)+'s;animation-delay:-'+(i*7%21)+'s';snow.append(flake)}document.body.append(snow);
 })();

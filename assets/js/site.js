@@ -193,34 +193,6 @@ $$("[data-map]").forEach(box=>{
 /* ---------- 3D: hero-diepte, kantelende kaarten en de schotelstapel ---------- */
 const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
 
-/* hero: beeld schuift mee met het scrollen */
-const heroFrame = $(".hero-frame"), heroImg = $(".hero-frame>img");
-if(heroImg && !reduced){
-  let t=false;
-  addEventListener("scroll",()=>{ if(t) return; t=true; requestAnimationFrame(()=>{
-    const y=scrollY; if(y<1200) heroImg.style.setProperty("--sy", (y*.18)+"px"); t=false; }); },{passive:true});
-}
-
-/* hero: tekst, beeld en zegel bewegen elk anders met de cursor mee */
-if(heroFrame && fine && !reduced){
-  let raf;
-  heroFrame.addEventListener("pointermove", e=>{
-    const r = heroFrame.getBoundingClientRect();
-    const px = (e.clientX - r.left)/r.width - .5, py = (e.clientY - r.top)/r.height - .5;
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(()=>{
-      heroImg.style.setProperty("--sx", (-px*26)+"px");
-      const copy = $(".hero-copy"), seal = $(".seal");
-      if(copy) copy.style.setProperty("--cx", (px*14)+"px");
-      if(seal){ seal.style.setProperty("--zx", (-px*34)+"px"); seal.style.setProperty("--zy", (-py*22)+"px"); }
-    });
-  });
-  heroFrame.addEventListener("pointerleave", ()=>{
-    heroImg.style.setProperty("--sx","0px");
-    [".hero-copy",".seal"].forEach(s=>{ const el=$(s); if(el){ el.style.setProperty("--cx","0px"); el.style.setProperty("--zx","0px"); el.style.setProperty("--zy","0px"); } });
-  });
-}
-
 /* kaarten kantelen in 3D onder de cursor */
 if(fine && !reduced) $$(".special").forEach(card=>{
   card.insertAdjacentHTML("beforeend", '<span class="shine" aria-hidden="true"></span>');
@@ -243,39 +215,6 @@ if(fine && !reduced) $$(".special").forEach(card=>{
     card.style.setProperty("--tx",0); card.style.setProperty("--ty",0);
   });
 });
-
-/* schotelstapel: schuift open tijdens het scrollen, kantelt met de cursor */
-const stack = $("#stack");
-if(stack){
-  const inner = $(".stack-inner", stack);
-  if(!reduced && fine){
-    let t=false;
-    const fan = ()=>{
-      const r = stack.getBoundingClientRect(), h = innerHeight;
-      const p = Math.min(1, Math.max(0, (h*.92 - r.top) / (h*.62)));
-      stack.style.setProperty("--sp", p.toFixed(3));
-    };
-    addEventListener("scroll",()=>{ if(t) return; t=true; requestAnimationFrame(()=>{ fan(); t=false; }); },{passive:true});
-    addEventListener("resize", fan); fan();
-  } else stack.style.setProperty("--sp", 1);   // op gsm staan de schoteltjes meteen open
-  if(fine && !reduced){
-    let raf;
-    stack.addEventListener("pointermove", e=>{
-      const r = stack.getBoundingClientRect();
-      const px = (e.clientX - r.left)/r.width - .5, py = (e.clientY - r.top)/r.height - .5;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(()=>{
-        inner.style.transition = "none";
-        inner.style.setProperty("--ry", (-12 + px*26).toFixed(2));
-        inner.style.setProperty("--rx", (5 - py*16).toFixed(2));
-      });
-    });
-    stack.addEventListener("pointerleave", ()=>{
-      inner.style.transition = "";
-      inner.style.setProperty("--ry", -12); inner.style.setProperty("--rx", 5);
-    });
-  }
-}
 
 /* contactformulier */
 const cf = $("#contactForm");
@@ -318,54 +257,7 @@ if(toc.length){
 }
 })();
 
-/* ---------- 3D-intro ---------- */
-(function(){
-  const intro = document.getElementById("intro");
-  if(!intro) return;
-  const stil = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const seen = (()=>{ try{ return sessionStorage.getItem("pdm-intro") === "1"; }catch(e){ return false; } })();
-  const andereStart = location.hash.startsWith("#/") && !location.hash.startsWith("#/home");
-  if(seen || stil || andereStart){ intro.remove(); return; }
-  try{ sessionStorage.setItem("pdm-intro","1"); }catch(e){}
-
-  document.body.classList.add("intro-running");
-  let done = false;
-  function finish(fast){
-    if(done) return; done = true;
-    document.getElementById("introWord")?.classList.add("out");
-    intro.classList.add("gone");
-    setTimeout(()=>{
-      document.body.classList.remove("intro-running");
-      intro.remove();
-    }, fast ? 400 : 600);
-  }
-  document.getElementById("introSkip").addEventListener("click", ()=>finish(true));
-  intro.addEventListener("click", e=>{ if(e.target.id !== "introSkip") finish(true); });
-  addEventListener("keydown", e=>{ if(e.key === "Escape") finish(true); }, {once:true});
-  setTimeout(()=>finish(false), 2400);
-})();
-
-/* ---------- paginawissel: de schijf komt even voorbij ---------- */
-window.PDMfx = (function(){
-  const fx = document.getElementById("pagefx");
-  const stil = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!fx || stil) return { cover: cb=>cb && cb(), reveal(){} };
-  return {
-    /* dekt het scherm af, roept dan de wissel op en veegt weer open */
-    cover(swap){
-      fx.classList.remove("reveal"); fx.classList.add("cover");
-      setTimeout(()=>{
-        if(swap) swap();
-        fx.classList.remove("cover"); fx.classList.add("reveal");
-        setTimeout(()=>fx.classList.remove("reveal"), 620);
-      }, 450);
-    },
-    reveal(){ fx.classList.add("reveal"); setTimeout(()=>fx.classList.remove("reveal"), 620); }
-  };
-})();
-/* bij een gewone paginalading veegt de schijf open, behalve als de intro loopt */
-if(!document.getElementById("intro") && !document.body.classList.contains("intro-running")) window.PDMfx.reveal();
-
+window.PDMfx={cover(fn){fn?.()},reveal(){}};
 ;(()=>{
 const C=window.PDM, main=document.querySelector('main');
 if(!main||!C||document.getElementById('shop'))return;
@@ -478,28 +370,4 @@ if(n<6){setTimeout(()=>status(n+1),2500);return}}catch{}
 note.textContent='Betaling nog niet bevestigd. Controleer je bank en mailbox of bel 0498 48 22 56 voor je opnieuw betaalt.'}
 status(0)}
 if(['#cadeaubon','#bestellen'].includes(location.hash))openShop(location.hash==='#cadeaubon');
-})();
-;(()=>{
-const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels'}).format(new Date());
-if(now<'2026-12-23'||now>'2027-01-06')return;
-const hero=document.querySelector('.hero'),bar=document.querySelector('.pdm-links');
-if(!bar)return;
-const css=document.createElement('style');css.textContent=`
-.pdm-noel{position:relative;text-align:center;background:#173d33;color:#fff4d8;padding:22px 18px;overflow:hidden;border-block:1px solid #c6a567}
-.pdm-noel strong{display:block;color:#ffdf9d;font:italic 600 clamp(28px,4vw,48px)/1.1 var(--serif);margin-bottom:7px}
-.pdm-noel span{display:block;font:500 15px/1.5 system-ui;max-width:560px;margin:auto}
-.pdm-noel::before,.pdm-noel::after{content:'✦';position:absolute;top:17%;left:5%;font-size:52px;color:#edc784;transform:rotate(12deg)}
-.pdm-noel::after{left:auto;right:5%;top:38%;font-size:36px}
-.pdm-snow{pointer-events:none;position:fixed;inset:0;overflow:hidden;z-index:45}
-.pdm-snow i{position:absolute;top:-30px;color:white;text-shadow:0 1px 5px #7f542950;animation:pdm-fall linear infinite}
-@keyframes pdm-fall{0%{transform:translate(0,-20px);opacity:0}12%,82%{opacity:.68}100%{transform:translate(40px,110vh) rotate(100deg);opacity:0}}
-@media(max-width:740px){.pdm-noel::before,.pdm-noel::after{font-size:14px;left:2%}.pdm-noel::after{left:auto;right:2%}}
-@media(prefers-reduced-motion:reduce){.pdm-snow{display:none}}
-.hero-copy .pdm-links button:last-child{color:#ffe0a2}.pdm-links button:last-child:before{content:'✦ ';color:#d39c46}
-`;document.head.append(css);
-const note=document.createElement('aside');note.className='pdm-noel';
-note.innerHTML='<strong>'+(now<'2027-01-01'?'Warme feestdagen!':'Gelukkig nieuwjaar!')+'</strong><span>Bedankt om dit jaar bij ons aan tafel te schuiven. We wensen jullie een heerlijk 2027 vol gezellige momenten samen.<br>Veel liefs, Mieke en het team van Pain du Mie</span>';
-(hero||bar).after(note);
-const snow=document.createElement('div');snow.className='pdm-snow';snow.setAttribute('aria-hidden','true');
-for(let i=0;i<22;i++){let flake=document.createElement('i');flake.textContent=i%6?'•':'❄';flake.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%8)+'px;animation-duration:'+(13+i%9)+'s;animation-delay:-'+(i*7%21)+'s';snow.append(flake)}document.body.append(snow);
 })();
