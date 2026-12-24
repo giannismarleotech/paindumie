@@ -35,5 +35,19 @@ let t=clip.currentTime;await wait(6400);let q=clip.getVideoPlaybackQuality();
 log('video',clip.videoWidth,clip.duration,clip.paused,t,clip.currentTime,'frames',q.totalVideoFrames,'dropped',q.droppedVideoFrames);
 }
 for(const [name,fn] of Object.entries({'Test':test,'Home':()=>show('/'),'Kaart':()=>show('/kaart'),'Reserveren':()=>show('/reserveren'),'Bestellen':()=>frames.forEach(f=>f.contentDocument.querySelector('.pdm-links button').click()),'Menu':()=>frames.forEach(f=>f.contentDocument.querySelector('#burger').click())})){let b=document.createElement('button');b.textContent=name;b.onclick=async()=>{try{await fn()}catch(e){log(e.message)}};document.querySelector('nav').append(b)}
-show('/')
+
+async function measure(){
+ for(const w of [390,320,430]){
+  await show('/',[[w,w===320?568:808]]);
+  let f=frames[0],d=f.contentDocument,clip=d.querySelector('video');
+  await wait(2400);
+  clip.scrollIntoView({block:'center',behavior:'smooth'});
+  await wait(2200);
+  const a=clip.getVideoPlaybackQuality();
+  await wait(6200);
+  const b=clip.getVideoPlaybackQuality();
+  log(w,clip.videoWidth,'start',a.totalVideoFrames,a.droppedVideoFrames,'loop',b.totalVideoFrames-a.totalVideoFrames,b.droppedVideoFrames-a.droppedVideoFrames,'paused',clip.paused);
+ }
+}
+measure()
 </script>

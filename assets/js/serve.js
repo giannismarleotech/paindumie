@@ -4,10 +4,10 @@
  const clip=scene.querySelector('video'),control=scene.querySelector('button'),label=control.querySelector('span');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  let visible=false,enabled=!motion.matches&&!navigator.connection?.saveData,broken=false;
- const update=()=>{label.textContent=!clip.paused?'Pauzeren':clip.currentTime>0?'Verder afspelen':'Animatie afspelen'};
+ const update=()=>{scene.classList.toggle('is-playing',!clip.paused);label.textContent=!clip.paused?'Pauzeren':clip.currentTime>0?'Verder afspelen':'Animatie afspelen'};
  const play=()=>{
   if(broken)return;
-  if(!clip.getAttribute('src'))clip.src=clip.dataset.src;
+  if(!clip.getAttribute('src'))clip.src=(matchMedia('(max-width: 600px)').matches&&clip.dataset.mobile)||clip.dataset.src;
   clip.muted=true;
   clip.loop=true;
   clip.play().catch(err=>{if(err.name!=='AbortError')enabled=false;update()});
