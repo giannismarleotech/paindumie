@@ -31,12 +31,13 @@ function vrij(d, t){
   });
   return Math.max(0, (R.seats && R.seats.tearoom || 26) - bezet);
 }
-const today = new Date(); today.setHours(0,0,0,0);
-// vroegst mogelijke dag: vandaag, of de openingsdatum als die nog moet komen
+const belgianDay = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const today = new Date(belgianDay()+'T00:00:00');
+const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
 const firstDay = (function(){
-  if(!R.opensOn) return today;
+  if(!R.opensOn) return tomorrow;
   const [y,m,d] = R.opensOn.split("-").map(Number), o = new Date(y, m-1, d);
-  return o > today ? o : today;
+  return o > tomorrow ? o : tomorrow;
 })();
 const maxDate = new Date(firstDay); maxDate.setDate(maxDate.getDate()+R.daysAhead);
 let view = new Date(firstDay.getFullYear(), firstDay.getMonth(), 1);
@@ -68,7 +69,7 @@ function renderCal(){
   for(let n=1;n<=days;n++){
     const d = new Date(view.getFullYear(), view.getMonth(), n), b = document.createElement("button");
     b.type = "button"; b.textContent = n;
-    const open = isOpenDay(d), inRange = d >= firstDay && d <= maxDate;
+    const open = isOpenDay(d), inRange = iso(d) > belgianDay() && d >= firstDay && d <= maxDate;
     const full = open && inRange && slotsFor(d).every(s=>s.past);
     b.disabled = !(open && inRange) || full;
     if(!open && inRange) b.classList.add("closed-day");
@@ -89,8 +90,7 @@ $("#calPrev").onclick = ()=>{ view = new Date(view.getFullYear(), view.getMonth(
 // melding tonen zolang de reservaties nog niet open zijn
 (function(){                       // melding tonen zolang de reservaties nog niet open zijn
   const n = $("#resSoon"); if(!n) return;
-  if(+firstDay > +today){ n.querySelector("b").textContent = longDate(firstDay); n.hidden = false; }
-  else n.remove();
+  n.textContent = 'Reserveer minstens één dag op voorhand.'; n.hidden = false;
 })();
 $("#calNext").onclick = ()=>{ view = new Date(view.getFullYear(), view.getMonth()+1, 1); renderCal(); };
 
@@ -215,6 +215,7 @@ next.addEventListener("click", async ()=>{
   }
   if(S.step < 3) return go(S.step+1);
   if($("#fHp").value) return; // spam
+  if(!S.date || iso(S.date)<=belgianDay()){S.date=null;S.time=null;renderCal();go(0);alert("Reserveer minstens één dag op voorhand. Kies een nieuwe dag.");return}
   S.sending = true; update();
   const d = {
     dag: longDate(S.date), datum: iso(S.date), uur: S.time, personen: S.people, plaats: S.zone, gelegenheid: S.occasion || "-",

@@ -318,7 +318,7 @@ function openShop(g){tab(g);d.showModal();d.scrollTop=0}
 bar.firstChild.onclick=()=>openShop(false);bar.lastChild.onclick=()=>openShop(true);
 const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 const days={};
-for(let i=0;i<30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
+for(let i=1;i<=30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
 q('day').onchange=()=>{const h=days[q('day').value];if(h){q('hour').min=h[0];q('hour').max=h[1]}q('hour').setCustomValidity('')};q('day').onchange();q('hour').oninput=()=>q('hour').setCustomValidity('');
 items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.innerHTML='<span>'+name+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{counts[i]=Math.max(0,counts[i]+(j?1:-1));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
 q('recipient').oninput=()=>q('preview').textContent=q('recipient').value||'Voor iemand bijzonder';
@@ -348,7 +348,7 @@ return r.ok;
 }catch{return false}
 };submit.textContent=data.pay?'Betalen met Mollie':'Aanvraag versturen';q('checkout').querySelector('p').textContent='Je ontvangt je overzicht via Brevo per mail. Pain du Mie bevestigt beschikbaarheid en betaling apart. Dit is geen betaalbewijs of geldige bon.';if(data.pay)q('checkout').querySelector('p').textContent='Na betaling ontvang je een e-mail met het overzicht en eventuele cadeaubonnen. Pain du Mie bevestigt je afhaaluur apart.';q('checkout').querySelector(':scope > small').firstChild.textContent='Vragen? Bel 0498 48 22 56. '}}).catch(()=>{});
 f.onsubmit=async e=>{
-if(!q('pickup').hidden&&q('day').value+' '+q('hour').value<=timeBE()){e.preventDefault();q('hour').setCustomValidity('Kies een toekomstig tijdstip.');q('hour').reportValidity();return}
+if(!q('pickup').hidden&&q('day').value<=timeBE().slice(0,10)){e.preventDefault();alert('Bestel minstens één dag op voorhand. Kies een nieuwe dag.');return}
 if(!summary||q('checkout').hidden){e.preventDefault();return}const ref='PDM-'+crypto.randomUUID().slice(0,8).toUpperCase();
 e.preventDefault();const body=ref+'\n'+summary+(q('pickup').hidden?'':'\nAfhalen: '+q('day').value+' '+q('hour').value);
 const subject='Pain du Mie · '+(gifts.length?'Cadeaubon'+(q('pickup').hidden?'':' en broodjes'):'Broodjes')+' · '+ref;
