@@ -171,14 +171,50 @@ const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label'
 d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading">Bestellen</span><button type="button" aria-label="Sluiten">×</button></header>
 <form method="dialog">
 <div class="switcher" id="switcher"><button type="button" id="foodTab">${icon(false)}Broodjes</button><button type="button" id="giftTab">${icon(true)}Cadeaubon</button></div>
-<section id="foodPane" style="padding-top:16px"><div class="shopIntro">${sandwich}<strong>Vers uit Bazel.</strong><small>Bestel vóór 14 uur voor morgen. Gratis afhalen of levering in Bazel op zondag van 8 tot 10 uur voor € 2,50.</small></div><style>#shop .line[hidden],#shop [hidden]{display:none!important}#shop .choose{display:block;width:100%;padding:12px;border:1px solid #87988d;border-radius:12px;font:inherit;font-size:16px;background:#fffdf6;color:#173b33}#shop .line span{min-width:0;overflow-wrap:anywhere}#shop .shopQty{flex-shrink:0}#shop .line small{display:block;line-height:1.45}</style><button hidden type="button" id="lostMonday" style="width:100%;margin:12px 0;padding:14px;background:#22473d;color:#fff9ed;border-radius:14px;line-height:1.55">Verloren Maandag · 11 januari<br>Bestel worstenbrood en appelbollen →</button><small hidden id="lostInfo">Enkel voor maandag 11 januari 2027. Bestel apart vóór 14 uur op zondag 10 januari. We bevestigen het uur nog.</small><label>Assortiment<select id="groupChoice" class="choose"><option value="0">Belegde broodjes</option><option value="1">Koffiekoeken</option><option value="2">Pistolets</option><option value="3">Brood</option><option value="4">Klein brood</option><option value="5">Zoete broden</option><option value="6">Stokbroden</option><option value="7">Sandwiches</option><option value="8">Drooggebak</option><option value="9">Gebak</option><option value="10">Extra’s</option></select></label><div id="breadOptions"><label>Broodsoort<select class="choose" id="breadChoice"><option value="wit">Wit brood</option><option value="grof">Grof brood</option></select></label><small>Broodje van de week · <a href="tel:+32498482256">Bel voor de suggestie en prijs</a></small></div><div id="products"></div></section>
-<section id="giftPane" hidden><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
+<section id="foodPane" style="padding-top:16px"><div class="browse"><div class="shopIntro">${sandwich}<strong>Vers uit Bazel.</strong></div><small>Bestel vóór 14 uur voor morgen. Gratis afhalen of levering in Bazel op zondag van 8 tot 10 uur voor € 2,50.</small><style>#shop{width:min(1080px,96vw);max-width:96vw;max-height:94dvh;padding:0}
+#shop #foodPane:not([hidden]){display:grid;grid-template-columns:252px minmax(0,1fr);gap:22px}
+#shop .browse,#shop .pick,#shop .giftForm,#shop .summaryBox,#shop #checkout{min-width:0}
+#shop .browse .shopIntro{min-height:110px;padding:14px 40% 14px 14px;margin:0}
+#shop .browse .shopIntro strong{font-size:25px}
+#shop .browse small,#shop #pickup small{display:block;font-size:14px;line-height:1.35;margin-top:8px}
+#shop #lostMonday{font-size:14px;border:0}
+#shop #products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#shop #products .line{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid #e6d9c9;border-radius:16px;background:#fffcf6;padding:12px;min-width:0;animation:none}
+#shop #products .line.chosen{border-color:var(--brick);background:#fff5e8}
+#shop #products .line>span{font-size:16px}
+#shop #products small{font-size:13px;line-height:1.32;margin-top:3px}
+#shop #products small:last-child{font-size:15px;font-weight:600}
+#shop .shopQty button{width:37px;min-height:40px}
+#shop .shopQty b{min-width:22px}
+#shop .sNav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 12px}
+#shop .sNav button{background:#28483d;color:white;border:0;padding:10px 15px;border-radius:20px;font-size:14px}
+#shop .sNav button:disabled{background:#ede5da;color:#706257;cursor:default}
+#shop #pageCount{font-size:14px;text-align:center}
+#shop .browse label,#shop .giftForm label,#shop #checkout label{display:block;margin:10px 0 0}
+#shop :is(label input,label textarea,label select){width:100%;display:block;box-sizing:border-box;margin-top:4px}
+#shop #giftPane:not([hidden]),#shop #bill:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;padding:22px 0;align-items:start}
+#shop .gift{display:flex;flex-direction:column;justify-content:center;min-height:235px;overflow-wrap:anywhere;border-radius:19px;margin:0 0 15px}
+#shop .giftForm .amounts{margin:8px 0}
+#shop .giftForm textarea{height:74px;resize:vertical}
+#shop #addGift{margin-top:12px}
+#shop #basket{max-height:42dvh;overflow:auto}
+#shop #checkout .shopTitle{margin-top:8px!important;font-size:26px}
+#shop #checkout p{font-size:15px}
+#shop .summaryBox{background:#f5ecdf;border-radius:18px;padding:18px}
+#shop #checkout select,#shop #checkout input{padding:9px!important}
+#shop .customerFields{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#shop .customerFields label:nth-child(2){grid-column:1/-1;grid-row:2}
+@media(max-width:980px){#shop #products{grid-template-columns:1fr}#shop .customerFields{display:block}}
+@media(max-width:740px){#shop{width:100%;max-width:100%;max-height:96dvh}#shop #foodPane:not([hidden]),#shop #giftPane:not([hidden]),#shop #bill:not([hidden]){display:block;padding-top:10px!important}
+#shop .browse .shopIntro{min-height:82px!important}#shop .browse label{margin:5px 0}#shop .browse .choose,#shop .browse input{padding:9px}
+#shop .sNav{margin:10px 0}#shop #products .line{padding:10px}#shop .gift{min-height:140px;padding:14px;margin:0 0 8px}#shop .gift strong{font-size:38px}#shop .gift b{font-size:27px}#shop .summaryBox{padding:12px;margin-bottom:12px}#shop .browse #lostMonday{padding:8px!important;margin:6px 0!important}#shop .browse #lostMonday br{display:none}#shop #basket{max-height:none}}</style><style>#shop .line[hidden],#shop [hidden]{display:none!important}#shop .choose{display:block;width:100%;padding:12px;border:1px solid #87988d;border-radius:12px;font:inherit;font-size:16px;background:#fffdf6;color:#173b33}#shop .line span{min-width:0;overflow-wrap:anywhere}#shop .shopQty{flex-shrink:0}#shop .line small{display:block;line-height:1.45}</style><button hidden type="button" id="lostMonday" style="width:100%;margin:12px 0;padding:14px;background:#22473d;color:#fff9ed;border-radius:14px;line-height:1.55">Verloren Maandag · 11 januari<br>Bestel worstenbrood en appelbollen →</button><small hidden id="lostInfo">Enkel voor maandag 11 januari 2027. Bestel apart vóór 14 uur op zondag 10 januari. We bevestigen het uur nog.</small><label>Assortiment<select id="groupChoice" class="choose"><option value="0">Belegde broodjes</option><option value="1">Koffiekoeken</option><option value="2">Pistolets</option><option value="3">Brood</option><option value="4">Klein brood</option><option value="5">Zoete broden</option><option value="6">Stokbroden</option><option value="7">Sandwiches</option><option value="8">Drooggebak</option><option value="9">Gebak</option><option value="10">Extra’s</option></select></label><div id="breadOptions"><label>Broodsoort<select class="choose" id="breadChoice"><option value="wit">Wit brood</option><option value="grof">Grof brood</option></select></label><small>Broodje van de week · <a href="tel:+32498482256">Bel voor de suggestie en prijs</a></small></div><label>Zoek in deze rubriek<input id="productSearch" type="search" placeholder="Naam of ingrediënt" autocomplete="off"></label></div><div class="pick"><div class="sNav"><button type="button" id="prevSet">‹ Vorige</button><span id="pageCount" aria-live="polite"></span><button type="button" id="nextSet">Volgende ›</button></div><div id="products"></div></div></section>
+<section id="giftPane" hidden><div><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><small>Na betaling ontvang je de digitale bon met QR-code en unieke code per mail.</small></div><div class="giftForm"><strong class="shopTitle">Kies je bedrag</strong><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
 <label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
-<small>Na betaling krijg je een digitale bon met QR-code en een unieke code. Toon de bon bij je bezoek.</small><label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
-<button type="button" id="addGift">Verder met deze bon</button></section>
-<div id="bill" class="bill" hidden><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
-<div id="checkout" hidden><div id="pickup"><small id="rangeNote"></small><label>Gewenste dag · bestel vóór 14 uur voor morgen<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><small>Levering enkel op zondag van 8 tot 10 uur in Bazel. Op andere dagen kan je alleen afhalen.</small><label>Hoe ontvang je je bestelling?<select class="choose" id="modeChoice"><option value="">Afhalen in Bazel · gratis</option><option value="delivery">Levering enkel in Bazel · € 2,50</option></select></label><label id="addressBox" hidden>Straat en huisnummer in 9150 Bazel<input id="address" maxlength="164" minlength="3" placeholder="Voorbeeldstraat 12"><small>Levering enkel in 9150 Bazel. We bevestigen het tijdstip na je aanvraag.</small></label><label><span id="hourLabel">Gewenst afhaaluur</span><input type="time" id="hour"></label><small id="pickupPlace">Kruibekestraat 58, 9150 Bazel</small></div>
-<strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label>
+<label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
+<button type="button" id="addGift">Verder met deze bon</button></div></section>
+<div id="bill" class="bill" hidden><div class="summaryBox"><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
+</div><div id="checkout" hidden><div id="pickup"><small id="rangeNote"></small><label>Gewenste dag · bestel vóór 14 uur voor morgen<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><small>Levering enkel op zondag van 8 tot 10 uur in Bazel. Op andere dagen kan je alleen afhalen.</small><label>Hoe ontvang je je bestelling?<select class="choose" id="modeChoice"><option value="">Afhalen in Bazel · gratis</option><option value="delivery">Levering enkel in Bazel · € 2,50</option></select></label><label id="addressBox" hidden>Straat en huisnummer in 9150 Bazel<input id="address" maxlength="164" minlength="3" placeholder="Voorbeeldstraat 12"><small>Levering enkel in 9150 Bazel. We bevestigen het tijdstip na je aanvraag.</small></label><label><span id="hourLabel">Gewenst afhaaluur</span><input type="time" id="hour"></label><small id="pickupPlace">Kruibekestraat 58, 9150 Bazel</small></div>
+<strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><div class="customerFields"><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label></div>
 <p>Je betaalt nu niets.</p>
 <small>Vragen? Bel 0498 48 22 56. <a style="text-decoration:underline" href="mailto:paindumie.bazel@gmail.com">Hulp nodig?</a></small>
 <button type="submit">Aanvraag versturen</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></div></div><div id="dock" class="dock" hidden><strong id="dockPrice"></strong><button type="button" id="review">Bekijk mandje</button></div></form>`;
@@ -207,7 +243,7 @@ q('lostMonday').hidden=false;
 q('groupChoice').add(new Option('Verloren Maandag · 11 januari','11'),1);
 days[eventDay]=['07:00','18:00'];
 q('day').add(new Option('Maandag 11 januari 2027',eventDay));
-q('lostMonday').onclick=()=>{q('groupChoice').value='11';filterShop();q('groupChoice').scrollIntoView({block:'center'})};
+q('lostMonday').onclick=()=>{q('groupChoice').value='11';q('groupChoice').onchange();q('groupChoice').scrollIntoView({block:'center'})};
 }
 for(let i=1;i<=30;i++){const date=new Date(timeBE().slice(0,10)+'T12:00Z');date.setUTCDate(date.getUTCDate()+i);const iso=date.toISOString().slice(0,10),hours=C.hours[date.getUTCDay()];if(iso<firstOrderDay(timeBE())||!hours||C.reservations.closedDates.includes(iso)||iso+' '+hours[1]<=timeBE())continue;days[iso]=hours;q('day').add(new Option(date.toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'})+' · '+hours.join('–'),iso))}
 const method=q('modeChoice'),deliveryOption=method.options[1];
@@ -221,8 +257,22 @@ q('hourLabel').textContent=method.value?'Leveruur · 08.00 tot 10.00 uur':'Gewen
 }
 q('day').onchange=()=>render();
 items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='line';row.style.animationDelay=(i%10*4)+'ms';row.innerHTML='<span>'+name+(items[i][3]?'<small>'+items[i][3]+'</small>':'')+'<small>'+euro(price)+'</small></span><div class="shopQty"><button type="button" aria-label="Minder '+name+'">−</button><b>0</b><button type="button" aria-label="Meer '+name+'">+</button></div>';row.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{if(j&&counts.some(Boolean)&&isSpecial()!==(i>=141)){alert('Bestel de producten voor Verloren Maandag apart. Rond eerst je huidige bestelling af of maak je mandje leeg.');return}counts[i]=Math.min(99,Math.max(0,counts[i]+(j?1:-1)));row.querySelector('b').textContent=counts[i];render()});q('products').append(row)});
-function filterShop(){let c=+q('groupChoice').value;q('lostInfo').hidden=c!==11;q('breadOptions').hidden=c!==0;items.forEach(([name,,cat],i)=>q('products').children[i].hidden=cat!==c||(!c&&!name.endsWith(q('breadChoice').value)))}
-q('groupChoice').onchange=q('breadChoice').onchange=filterShop;filterShop();
+let pageIndex=0;
+function filterShop(reset=true){
+if(reset!==false)pageIndex=0;
+const c=+q('groupChoice').value,fold=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),term=fold(q('productSearch').value.trim());
+q('lostInfo').hidden=c!==11;q('breadOptions').hidden=c!==0;
+let size=matchMedia('(max-width:980px)').matches?4:6;
+let result=[];items.forEach(([name,,cat,desc],i)=>{if(cat===c&&(c||name.endsWith(q('breadChoice').value))&&fold(name+' '+(desc||'')).includes(term))result.push(i)});
+let pages=Math.max(1,Math.ceil(result.length/size));pageIndex=Math.min(pages-1,Math.max(0,pageIndex));
+let shown=result.slice(pageIndex*size,(pageIndex+1)*size);
+items.forEach((_,i)=>q('products').children[i].hidden=!shown.includes(i));
+q('pageCount').textContent=result.length?(pageIndex+1)+' / '+pages+' · '+result.length+' opties':'Geen resultaten';
+q('prevSet').disabled=!pageIndex;q('nextSet').disabled=pageIndex>=pages-1;
+}
+q('groupChoice').onchange=()=>{q('productSearch').value='';filterShop()};q('breadChoice').onchange=q('productSearch').oninput=()=>filterShop();
+q('prevSet').onclick=()=>{pageIndex--;filterShop(false)};q('nextSet').onclick=()=>{pageIndex++;filterShop(false)};
+matchMedia('(max-width:980px)').addEventListener('change',()=>filterShop(false));filterShop();
 const shipping=()=>!lastGift&&counts.some(Boolean)&&!!q('modeChoice').value;
 q('modeChoice').onchange=()=>render();
 const deliveryAddress=()=>q('address').value.trim()+', 9150 Bazel';
