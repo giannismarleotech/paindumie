@@ -235,10 +235,11 @@ q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.repo
 let summary='',payOnline=false;
 function instructions(){
 const food=counts.some(Boolean),gift=gifts.length>0;
-q('checkout').querySelector('p').textContent=shipping()?'We bevestigen de levering en betaling na je aanvraag. Je betaalt nu niets.':payOnline?
-'Na betaling ontvang je een overzicht per mail.'+(gift?' Je cadeaubon zit in de bijlage.':'')+(food?' We bevestigen je afhaaluur apart.':''):
+q('checkout').querySelector('p').textContent=payOnline?
+'Na betaling ontvang je een overzicht per mail.'+(gift?' Je cadeaubon zit in de bijlage.':'')+(food?(shipping()?' We bevestigen je leveruur apart.':' We bevestigen je afhaaluur apart.'):''):
+shipping()?'We bevestigen de levering en betaling na je aanvraag. Je betaalt nu niets.':
 (food?'We nemen contact op om je afhaalmoment en betaling te bevestigen.':'We nemen contact op om de betaling van je cadeaubon te regelen.')+' Je betaalt nu niets.'+(gift?' Je ontvangt de cadeaubon na betaling.':'');
-f.querySelector('[type=submit]').textContent=shipping()?'Levering aanvragen':payOnline?'Betalen met Mollie':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
+f.querySelector('[type=submit]').textContent=payOnline?'Betalen met Mollie':shipping()?'Levering aanvragen':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
 }
 function render(){
 const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
