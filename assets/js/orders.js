@@ -171,7 +171,13 @@ const d=document.createElement('dialog');d.id='shop';d.setAttribute('aria-label'
 d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading">Bestellen</span><button type="button" aria-label="Sluiten">×</button></header>
 <form method="dialog">
 <div class="switcher" id="switcher"><button type="button" id="foodTab">${icon(false)}Broodjes</button><button type="button" id="giftTab">${icon(true)}Cadeaubon</button></div>
-<section id="foodPane" style="padding-top:16px"><div class="browse"><div class="shopIntro">${sandwich}<strong>Vers uit Bazel.</strong></div><small>Bestel vóór 14 uur voor morgen. Gratis afhalen of levering in Bazel op zondag van 8 tot 10 uur voor € 2,50.</small><style>#shop{width:min(1080px,96vw);max-width:96vw;max-height:94dvh;padding:0}
+<section id="foodPane" style="padding-top:16px"><div class="browse"><div class="shopIntro">${sandwich}<strong>Vers uit Bazel.</strong></div><small>Bestel vóór 14 uur voor morgen. Gratis afhalen of levering in Bazel op zondag van 8 tot 10 uur voor € 2,50.</small><style>#shop .payHint{background:#e8eee6;color:#21473a;border:1px solid #c8d6c6;border-radius:14px;padding:12px 14px;display:grid;gap:4px;margin:12px 0;font:500 14px/1.35 var(--sans)}
+#shop .payHint strong{font:600 19px/1.2 var(--serif);display:flex;align-items:center;gap:8px}
+#shop .payHint strong:before{content:'✓';font:600 15px var(--sans);background:#25493b;color:white;border-radius:100%;width:23px;height:23px;display:grid;place-items:center}
+#shop .payHint span{font-size:13px}#shop #payCheck{color:#335143;font:500 14px/1.4 var(--sans);margin-bottom:9px}
+#shop #total{font:600 24px/1.25 var(--serif)}
+#shop #security{margin:8px 0;max-width:100%}#shop #sendHelp:not([hidden]){display:block;color:#892e1e;padding:12px;background:#ffede0;border-radius:10px}
+#shop .summaryBox small{display:block;margin-top:8px;line-height:1.45}#shop{width:min(1080px,96vw);max-width:96vw;max-height:94dvh;padding:0}
 #shop #foodPane:not([hidden]){display:grid;grid-template-columns:252px minmax(0,1fr);gap:22px}
 #shop .browse,#shop .pick,#shop .giftForm,#shop .summaryBox,#shop #checkout{min-width:0}
 #shop .browse .shopIntro{min-height:110px;padding:14px 40% 14px 14px;margin:0}
@@ -207,23 +213,36 @@ d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading"
 @media(max-width:980px){#shop #products{grid-template-columns:1fr}#shop .customerFields{display:block}}
 @media(max-width:740px){#shop{width:100%;max-width:100%;max-height:96dvh}#shop #foodPane:not([hidden]),#shop #giftPane:not([hidden]),#shop #bill:not([hidden]){display:block;padding-top:10px!important}
 #shop .browse .shopIntro{min-height:82px!important}#shop .browse label{margin:5px 0}#shop .browse .choose,#shop .browse input{padding:9px}
-#shop .sNav{margin:10px 0}#shop #products .line{padding:10px}#shop .gift{min-height:140px;padding:14px;margin:0 0 8px}#shop .gift strong{font-size:38px}#shop .gift b{font-size:27px}#shop .summaryBox{padding:12px;margin-bottom:12px}#shop .browse #lostMonday{padding:8px!important;margin:6px 0!important}#shop .browse #lostMonday br{display:none}#shop #basket{max-height:none}}</style><style>#shop .line[hidden],#shop [hidden]{display:none!important}#shop .choose{display:block;width:100%;padding:12px;border:1px solid #87988d;border-radius:12px;font:inherit;font-size:16px;background:#fffdf6;color:#173b33}#shop .line span{min-width:0;overflow-wrap:anywhere}#shop .shopQty{flex-shrink:0}#shop .line small{display:block;line-height:1.45}</style><button hidden type="button" id="lostMonday" style="width:100%;margin:12px 0;padding:14px;background:#22473d;color:#fff9ed;border-radius:14px;line-height:1.55">Verloren Maandag · 11 januari<br>Bestel worstenbrood en appelbollen →</button><small hidden id="lostInfo">Enkel voor maandag 11 januari 2027. Bestel apart vóór 14 uur op zondag 10 januari. We bevestigen het uur nog.</small><label>Assortiment<select id="groupChoice" class="choose"><option value="0">Belegde broodjes</option><option value="1">Koffiekoeken</option><option value="2">Pistolets</option><option value="3">Brood</option><option value="4">Klein brood</option><option value="5">Zoete broden</option><option value="6">Stokbroden</option><option value="7">Sandwiches</option><option value="8">Drooggebak</option><option value="9">Gebak</option><option value="10">Extra’s</option></select></label><div id="breadOptions"><label>Broodsoort<select class="choose" id="breadChoice"><option value="wit">Wit brood</option><option value="grof">Grof brood</option></select></label><small>Broodje van de week · <a href="tel:+32498482256">Bel voor de suggestie en prijs</a></small></div><label>Zoek in deze rubriek<input id="productSearch" type="search" placeholder="Naam of ingrediënt" autocomplete="off"></label></div><div class="pick"><div class="sNav"><button type="button" id="prevSet">‹ Vorige</button><span id="pageCount" aria-live="polite"></span><button type="button" id="nextSet">Volgende ›</button></div><div id="products"></div></div></section>
-<section id="giftPane" hidden><div><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><small>Na online betaling download je de bon met QR-code meteen als pdf.</small></div><div class="giftForm"><strong class="shopTitle">Kies je bedrag</strong><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
+#shop .sNav{margin:10px 0}#shop #products .line{padding:10px}#shop .gift{min-height:140px;padding:14px;margin:0 0 8px}#shop .gift strong{font-size:38px}#shop .gift b{font-size:27px}#shop .summaryBox{padding:12px;margin-bottom:12px}#shop .browse #lostMonday{padding:8px!important;margin:6px 0!important}#shop .browse #lostMonday br{display:none}#shop #basket{max-height:none}}</style><style>#shop .line[hidden],#shop [hidden]{display:none!important}#shop .choose{display:block;width:100%;padding:12px;border:1px solid #87988d;border-radius:12px;font:inherit;font-size:16px;background:#fffdf6;color:#173b33}#shop .line span{min-width:0;overflow-wrap:anywhere}#shop .shopQty{flex-shrink:0}#shop .line small{display:block;line-height:1.45}</style><div class="payHint"><strong>Betaal online</strong><span>Bancontact, kaart of Belfius via Mollie</span></div><button hidden type="button" id="lostMonday" style="width:100%;margin:12px 0;padding:14px;background:#22473d;color:#fff9ed;border-radius:14px;line-height:1.55">Verloren Maandag · 11 januari<br>Bestel worstenbrood en appelbollen →</button><small hidden id="lostInfo">Enkel voor maandag 11 januari 2027. Bestel apart vóór 14 uur op zondag 10 januari. We bevestigen het uur nog.</small><label>Assortiment<select id="groupChoice" class="choose"><option value="0">Belegde broodjes</option><option value="1">Koffiekoeken</option><option value="2">Pistolets</option><option value="3">Brood</option><option value="4">Klein brood</option><option value="5">Zoete broden</option><option value="6">Stokbroden</option><option value="7">Sandwiches</option><option value="8">Drooggebak</option><option value="9">Gebak</option><option value="10">Extra’s</option></select></label><div id="breadOptions"><label>Broodsoort<select class="choose" id="breadChoice"><option value="wit">Wit brood</option><option value="grof">Grof brood</option></select></label><small>Broodje van de week · <a href="tel:+32498482256">Bel voor de suggestie en prijs</a></small></div><label>Zoek in deze rubriek<input id="productSearch" type="search" placeholder="Naam of ingrediënt" autocomplete="off"></label></div><div class="pick"><div class="sNav"><button type="button" id="prevSet">‹ Vorige</button><span id="pageCount" aria-live="polite"></span><button type="button" id="nextSet">Volgende ›</button></div><div id="products"></div></div></section>
+<section id="giftPane" hidden><div><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><div class="payHint"><strong>Betaal online</strong><span>Bancontact, kaart of Belfius via Mollie</span></div><small>Na betaling staat je cadeaubon meteen klaar als pdf met QR-code. Download hem om af te drukken of digitaal door te sturen.</small></div><div class="giftForm"><strong class="shopTitle">Kies je bedrag</strong><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
 <label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
 <label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
-<button type="button" id="addGift">Verder met deze bon</button></div></section>
-<div id="bill" class="bill" hidden><div class="summaryBox"><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div>
+<button type="button" id="addGift">Naar overzicht en betaling</button></div></section>
+<div id="bill" class="bill" hidden><div class="summaryBox"><button type="button" class="back" id="backShop">Verder kiezen</button><strong class="shopTitle">Jouw bestelling</strong><div id="basket" aria-live="polite"></div><div id="total" class="line"></div><div class="payHint"><strong>Betaal online</strong><span>Bancontact, kaart of Belfius via Mollie</span></div><small>Controleer je keuze vóór je betaalt. Alleen na een geslaagde betaling is je bestelling definitief. Je krijgt een bestelnummer en een overzicht dat je kunt bewaren.</small>
 </div><div id="checkout" hidden><div id="pickup"><small id="rangeNote"></small><label>Gewenste dag · bestel vóór 14 uur voor morgen<select id="day" style="display:block;width:100%;padding:12px;font-size:16px"></select></label><small>Levering enkel op zondag van 8 tot 10 uur in Bazel. Op andere dagen kan je alleen afhalen.</small><label>Hoe ontvang je je bestelling?<select class="choose" id="modeChoice"><option value="">Afhalen in Bazel · gratis</option><option value="delivery">Levering enkel in Bazel · € 2,50</option></select></label><label id="addressBox" hidden>Straat en huisnummer in 9150 Bazel<input id="address" maxlength="164" minlength="3" placeholder="Voorbeeldstraat 12"><small>Levering enkel in 9150 Bazel. We bevestigen het tijdstip na je aanvraag.</small></label><label><span id="hourLabel">Gewenst afhaaluur</span><input type="time" id="hour"></label><small id="pickupPlace">Kruibekestraat 58, 9150 Bazel</small></div>
 <strong class="shopTitle" style="margin-top:22px">Je gegevens</strong><div class="customerFields"><label>Je naam<input name="Naam" required maxlength="80" autocomplete="name" pattern=".*\\S.*"></label><label>Je e-mailadres<input type="email" name="email" required autocomplete="email" maxlength="160"></label><label>Telefoon (optioneel)<input type="tel" name="Telefoon" autocomplete="tel" maxlength="28"></label></div>
 <p>Je betaalt nu niets.</p>
 <small>Vragen? Bel 0498 48 22 56. <a style="text-decoration:underline" href="mailto:paindumie.bazel@gmail.com">Hulp nodig?</a></small>
-<button type="submit">Aanvraag versturen</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></div></div><div id="dock" class="dock" hidden><strong id="dockPrice"></strong><button type="button" id="review">Bekijk mandje</button></div></form>`;
+<div id="security"></div><div role="status" id="payCheck"></div><button type="submit">Betaal online</button><textarea id="copyOrder" readonly hidden aria-label="Kopie van je aanvraag" rows="8"></textarea><small id="sendHelp" hidden></small></div></div><div id="dock" class="dock" hidden><strong id="dockPrice"></strong><button type="button" id="review">Bekijk mandje</button></div></form>`;
 const q=id=>d.querySelector('#'+id), f=d.querySelector('form'), counts=items.map(()=>0), gifts=[];
 d.querySelector('header button').onclick=()=>d.close();
 let lastGift=false;
 const savedFood=items.map(()=>0), savedGifts=[],keys=[crypto.randomUUID(),crypto.randomUUID()];
 d.setAttribute('aria-labelledby','shopHeading');
-function review(){q('foodPane').hidden=q('giftPane').hidden=q('switcher').hidden=q('dock').hidden=true;q('bill').hidden=false;q('shopHeading').textContent=lastGift?'Jouw cadeaubon':'Mijn mandje';d.scrollTop=0;}
+let proof='',widget=null,loadingWidget=false;
+function verifyBuyer(){
+if(widget!==null||loadingWidget)return;
+q('payCheck').textContent='Beveiligingscontrole loopt…';
+function show(){
+loadingWidget=false;
+widget=window.turnstile.render(q('security'),{sitekey:'0x4AAAAAAHEYJiaFC4czt9CG',action:'checkout',language:'nl',appearance:'interaction-only',size:'flexible',
+callback:t=>{proof=t;q('payCheck').textContent='Controle voltooid';q('sendHelp').hidden=true},
+'expired-callback':()=>{proof='';q('payCheck').textContent='Controle wordt vernieuwd…'},
+'error-callback':()=>{proof='';q('payCheck').textContent='De controle lukt niet. Vernieuw de pagina of bel 0498 48 22 56.';return true}})}
+if(window.turnstile){show();return}
+loadingWidget=true;const el=document.createElement('script');el.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';el.onload=show;el.onerror=()=>{loadingWidget=false;q('payCheck').textContent='Controle niet geladen. Controleer je verbinding.'};document.head.append(el)
+}
+function review(){q('foodPane').hidden=q('giftPane').hidden=q('switcher').hidden=q('dock').hidden=true;q('bill').hidden=false;verifyBuyer();q('shopHeading').textContent=lastGift?'Jouw cadeaubon':'Mijn mandje';d.scrollTop=0;}
 q('review').onclick=review;q('backShop').onclick=()=>tab(lastGift);
 function tab(g){lastGift=g;q('shopHeading').textContent=g?'Cadeaubon':'Online bestellen';q('switcher').hidden=true;q('bill').hidden=true;q('dock').hidden=q('checkout').hidden;q('giftPane').hidden=!g;q('foodPane').hidden=g;q('giftTab').setAttribute('aria-pressed',String(g));q('foodTab').setAttribute('aria-pressed',String(!g));q('giftTab').classList.toggle('on',g);q('foodTab').classList.toggle('on',!g);d.scrollTop=0}
 
@@ -232,7 +251,7 @@ if(lastGift!==g){
 if(lastGift){savedGifts.splice(0,savedGifts.length,...gifts);gifts.length=0;counts.splice(0,counts.length,...savedFood)}
 else{savedFood.splice(0,savedFood.length,...counts);counts.fill(0);gifts.splice(0,gifts.length,...savedGifts)}
 }
-requestId=keys[+g];tab(g);render();q('review').textContent=g?'Bekijk bon':'Bekijk mandje';q('backShop').textContent=g?'Nog een bon toevoegen':'Verder kiezen';q('bill').querySelector('.shopTitle').textContent=g?'Overzicht':'Jouw broodjes';
+requestId=keys[+g];tab(g);render();q('review').textContent=g?'Bekijk bon':'Bekijk mandje';q('backShop').textContent=g?'Nog een bon toevoegen':'Verder kiezen';q('bill').querySelector('.shopTitle').textContent=g?'Overzicht':'Jouw bestelling';
 d.showModal();d.scrollTop=0}
 bar.firstChild.onclick=()=>openShop(false);bar.lastChild.onclick=()=>openShop(true);
 const timeBE=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
@@ -286,10 +305,10 @@ let summary='',payOnline=true;
 function instructions(){
 const food=counts.some(Boolean),gift=gifts.length>0;
 q('checkout').querySelector('p').textContent=payOnline?
-(gift?'Download je cadeaubon na betaling meteen als pdf.':'Bewaar je besteloverzicht na betaling. We bevestigen het tijdstip apart.')+' De bevestigingsmail kan uitblijven.':
+(gift?'Download en bewaar je bon na betaling.':'Bewaar je besteloverzicht na betaling. We bevestigen het tijdstip apart.')+' De automatische mail is tijdelijk niet gegarandeerd.':
 shipping()?'We bevestigen de levering en betaling na je aanvraag. Je betaalt nu niets.':
 (food?'We nemen contact op om je afhaalmoment en betaling te bevestigen.':'We nemen contact op om de betaling van je cadeaubon te regelen.')+' Je betaalt nu niets.'+(gift?' Je ontvangt de cadeaubon na betaling.':'');
-f.querySelector('[type=submit]').textContent=payOnline?'Betaal '+q('total').textContent.split(' · ').pop()+' via Mollie':shipping()?'Levering aanvragen':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
+f.querySelector('[type=submit]').textContent=payOnline?'Betaal online · '+q('total').textContent.split(' · ').pop()+' via Mollie':shipping()?'Levering aanvragen':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
 }
 function render(){
 const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
@@ -323,18 +342,20 @@ if(counts[140]&&!counts.slice(0,60).some(Boolean)){e.preventDefault();alert('Kie
 if(shipping())q('address').oninput();if(!f.reportValidity()){e.preventDefault();return}
 if(!q('pickup').hidden&&q('day').value<firstOrderDay(timeBE())){e.preventDefault();alert('De besteltermijn is verstreken. Kies een latere dag. Voor morgen bestel je vóór 14 uur.');return}
 if(q('bill').hidden||!summary||q('checkout').hidden){e.preventDefault();return}e.preventDefault();if(submit.disabled)return;{
+if(!proof){verifyBuyer();q('sendHelp').hidden=false;q('sendHelp').textContent='Rond eerst de beveiligingscontrole af.';return}
 q('sendHelp').hidden=true;submit.disabled=true;submit.textContent=payOnline?'Betaling voorbereiden…':'Bezig met versturen…';
 try{
-const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,delivery:shipping()?deliveryAddress():undefined,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
-const result=await r.json();
+const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proof,requestId,name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,delivery:shipping()?deliveryAddress():undefined,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
+const result=await r.json();if(result.verify)throw Error('verify');
 if(result.ref)q('sendHelp').dataset.ref=result.ref;
 if(!r.ok||!result.ref)throw Error();
 if(result.receipt){location.assign('/betaling#'+result.receipt);return}
 if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();submit.textContent='Bestelnummer '+result.ref+' · Naar Mollie…';location.assign(dest.href);return}
 if(payOnline)throw Error();
 const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;q('shopHeading').textContent='Aanvraag ontvangen';f.hidden=true;const p=document.createElement('p');p.className='receipt';p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' is goed ontvangen. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?(shipping()?'\nLevering aangevraagd voor '+deliveryAddress()+' · ':'\nGewenst afhaalmoment: ')+qHour:'');d.append(p);p.style.padding='22px';d.scrollTop=0;d.addEventListener('close',()=>{p.remove();f.hidden=false;submit.disabled=false;counts.fill(0);gifts.length=0;keys[+lastGift]=crypto.randomUUID();f.reset();filterShop();q('address').setCustomValidity('');syncDelivery();q('products').querySelectorAll('b').forEach(b=>b.textContent='0');tab(lastGift);render()},{once:true});
-}catch{
-q('sendHelp').hidden=false;q('sendHelp').textContent=(q('sendHelp').dataset.ref?'Bestelnummer '+q('sendHelp').dataset.ref+' · ':'')+'Betaling niet bevestigd. Controleer je bank of bel 0498 48 22 56 voor je opnieuw bestelt.';submit.disabled=false;submit.textContent='Opnieuw proberen';
+}catch(err){
+proof='';if(widget!==null)window.turnstile.reset(widget);
+q('sendHelp').hidden=false;q('sendHelp').textContent=err.message==='verify'?'De beveiligingscontrole is verlopen. Probeer opnieuw.':(q('sendHelp').dataset.ref?'Bestelnummer '+q('sendHelp').dataset.ref+' · ':'')+'Betaling niet bevestigd. Controleer je bank of bel 0498 48 22 56 voor je opnieuw bestelt.';submit.disabled=false;submit.textContent='Opnieuw proberen';
 }return;
 }
 };

@@ -33,7 +33,7 @@ dialog.innerHTML=`<style>
 <video id="voucherCam" style="width:100%;max-height:300px" playsinline muted hidden></video>
 <p id="voucherMsg" role="status"></p><button id="useVoucher" hidden>Volledig inwisselen</button></details>
 <p id="deskMode"></p>
-<div class="tools"><input type="search" id="deskSearch" placeholder="Naam, nummer of e-mail" aria-label="Zoeken op deze pagina"><select id="deskKind" aria-label="Soort"><option value="">Alle aanvragen</option><option>Afhaling</option><option>Levering</option><option>Broodjes</option><option>Cadeaubon</option></select><select id="deskPayment" aria-label="Betaalstatus"><option value="">Alle betalingen</option><option value="paid">Betaald via Mollie</option><option value="wait">In afwachting</option><option value="failed">Niet voltooid</option><option value="manual">Zonder Mollie</option></select><select id="deskStage" aria-label="Opvolging"><option value="">Alle statussen</option></select><button id="deskReload">Vernieuwen</button></div>
+<div class="tools"><input type="search" id="deskSearch" placeholder="Naam, nummer of e-mail" aria-label="Zoeken op deze pagina"><select id="deskKind" aria-label="Soort"><option value="">Alle aanvragen</option><option>Afhaling</option><option>Levering</option><option>Broodjes</option><option>Cadeaubon</option></select><select id="deskPayment" aria-label="Betaalstatus"><option value="work">Te verwerken</option><option value="">Alle betalingen</option><option value="paid">Betaald via Mollie</option><option value="wait">In afwachting</option><option value="failed">Niet voltooid</option><option value="manual">Zonder Mollie</option></select><select id="deskStage" aria-label="Opvolging"><option value="">Alle statussen</option></select><button id="deskReload">Vernieuwen</button></div>
 <div id="deskRows"></div><div class="tools"><button id="deskPrev">Vorige</button><button id="deskNext">Volgende</button></div></div>`;
 document.body.append(dialog);
 const stages=['Nieuw','Gecontacteerd','Bevestigd','Afgehandeld','Geannuleerd'];
@@ -76,7 +76,7 @@ scanTimer=setTimeout(frame,180)}frame()
 function render(){
 const list=el('deskRows');list.replaceChildren();
 const payment=r=>['sent','sending','paid_mail_failed'].includes(r.state)?'paid':r.state==='pending'?'wait':r.state?'failed':'manual';
-const match=rows.filter(r=>(!el('deskPayment').value||payment(r)===el('deskPayment').value)&&(!el('deskStage').value||el('deskStage').value===r.stage)&&r.category.toLowerCase().includes(el('deskKind').value.toLowerCase())&&(r.ref+' '+(r.payment||'')+' '+r.contact+r.summary).toLowerCase().includes(el('deskSearch').value.toLowerCase()));
+const match=rows.filter(r=>(el('deskPayment').value==='work'?(['paid','manual'].includes(payment(r))&&!['Geannuleerd','Afgehandeld'].includes(r.stage)):(!el('deskPayment').value||payment(r)===el('deskPayment').value))&&(!el('deskStage').value||el('deskStage').value===r.stage)&&r.category.toLowerCase().includes(el('deskKind').value.toLowerCase())&&(r.ref+' '+(r.payment||'')+' '+r.contact+r.summary).toLowerCase().includes(el('deskSearch').value.toLowerCase()));
 if(!match.length)list.textContent='Geen aanvragen in deze selectie.';
 for(const r of match){
 const person=JSON.parse(r.contact),card=document.createElement('article');
@@ -120,8 +120,8 @@ try{
 if(!sessionStorage.getItem('pdm-desk')){el('deskAuth').hidden=false;el('deskView').hidden=true;return}
 const data=await call('list',{offset});if(!dialog.open)return;
 canSend=data.active;rows=data.rows;el('deskAuth').hidden=true;el('deskView').hidden=false;
-el('deskMode').textContent=(data.pay?'Mollie actief':'Neem zelf contact op voor de betaling')+' · '+(data.active?'Bekijk de mailstatus per aanvraag.':'Automatische mails staan uit. Kies bij handmatig mailen info@paindumie.be als afzender.');
-el('deskPrev').disabled=!offset;el('deskNext').disabled=rows.length<100;msg('Pagina '+(offset/100+1)+' · '+rows.filter(r=>r.stage==='Nieuw').length+' nieuw op deze pagina');render()
+el('deskMode').textContent=(data.pay?'Mollie actief · Te verwerken toont betaalde bestellingen en eerdere handmatige aanvragen':'Neem zelf contact op voor de betaling')+' · '+(data.active?'Controleer de mailstatus per bestelling. Neem zelf contact op als de mail ontbreekt.':'Automatische mails staan uit. Kies bij handmatig mailen info@paindumie.be als afzender.');
+el('deskPrev').disabled=!offset;el('deskNext').disabled=rows.length<100;msg('Pagina '+(offset/100+1)+' · '+rows.filter(r=>r.stage==='Nieuw'&&(!r.state||['sent','sending','paid_mail_failed'].includes(r.state))).length+' nieuw op deze pagina');render()
 }catch(e){msg(e.message);if(!sessionStorage.getItem('pdm-desk')){el('deskAuth').hidden=false;el('deskView').hidden=true}}finally{loading=false}}
 async function login(email,password){
 const d=await call('login',{email:email.trim().toLowerCase(),password});sessionStorage.setItem('pdm-desk',d.key);badge();if(dialog.open)refresh()}
