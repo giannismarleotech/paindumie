@@ -208,7 +208,7 @@ d.innerHTML=`<header><img src="img/logo-head.webp" alt=""><span id="shopHeading"
 @media(max-width:740px){#shop{width:100%;max-width:100%;max-height:96dvh}#shop #foodPane:not([hidden]),#shop #giftPane:not([hidden]),#shop #bill:not([hidden]){display:block;padding-top:10px!important}
 #shop .browse .shopIntro{min-height:82px!important}#shop .browse label{margin:5px 0}#shop .browse .choose,#shop .browse input{padding:9px}
 #shop .sNav{margin:10px 0}#shop #products .line{padding:10px}#shop .gift{min-height:140px;padding:14px;margin:0 0 8px}#shop .gift strong{font-size:38px}#shop .gift b{font-size:27px}#shop .summaryBox{padding:12px;margin-bottom:12px}#shop .browse #lostMonday{padding:8px!important;margin:6px 0!important}#shop .browse #lostMonday br{display:none}#shop #basket{max-height:none}}</style><style>#shop .line[hidden],#shop [hidden]{display:none!important}#shop .choose{display:block;width:100%;padding:12px;border:1px solid #87988d;border-radius:12px;font:inherit;font-size:16px;background:#fffdf6;color:#173b33}#shop .line span{min-width:0;overflow-wrap:anywhere}#shop .shopQty{flex-shrink:0}#shop .line small{display:block;line-height:1.45}</style><button hidden type="button" id="lostMonday" style="width:100%;margin:12px 0;padding:14px;background:#22473d;color:#fff9ed;border-radius:14px;line-height:1.55">Verloren Maandag · 11 januari<br>Bestel worstenbrood en appelbollen →</button><small hidden id="lostInfo">Enkel voor maandag 11 januari 2027. Bestel apart vóór 14 uur op zondag 10 januari. We bevestigen het uur nog.</small><label>Assortiment<select id="groupChoice" class="choose"><option value="0">Belegde broodjes</option><option value="1">Koffiekoeken</option><option value="2">Pistolets</option><option value="3">Brood</option><option value="4">Klein brood</option><option value="5">Zoete broden</option><option value="6">Stokbroden</option><option value="7">Sandwiches</option><option value="8">Drooggebak</option><option value="9">Gebak</option><option value="10">Extra’s</option></select></label><div id="breadOptions"><label>Broodsoort<select class="choose" id="breadChoice"><option value="wit">Wit brood</option><option value="grof">Grof brood</option></select></label><small>Broodje van de week · <a href="tel:+32498482256">Bel voor de suggestie en prijs</a></small></div><label>Zoek in deze rubriek<input id="productSearch" type="search" placeholder="Naam of ingrediënt" autocomplete="off"></label></div><div class="pick"><div class="sNav"><button type="button" id="prevSet">‹ Vorige</button><span id="pageCount" aria-live="polite"></span><button type="button" id="nextSet">Volgende ›</button></div><div id="products"></div></div></section>
-<section id="giftPane" hidden><div><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><small>Na betaling ontvang je de digitale bon met QR-code en unieke code per mail.</small></div><div class="giftForm"><strong class="shopTitle">Kies je bedrag</strong><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
+<section id="giftPane" hidden><div><div class="gift">Pain du Mie · Bazel<strong>Cadeaubon</strong><b id="giftPrice">€ 25,00</b><em id="preview">Voor iemand bijzonder</em></div><small>Na online betaling download je de bon met QR-code meteen als pdf.</small></div><div class="giftForm"><strong class="shopTitle">Kies je bedrag</strong><div class="amounts">${[15,25,50,100].map(n=>`<button type="button" data-value="${n}">€ ${n}</button>`).join("")}</div>
 <label>Of kies zelf een bedrag in euro<input id="valueGift" form="giftOnly" type="number" max="9999" min="1" step="1" value="25" inputmode="numeric"></label>
 <label>Voor wie? (optioneel)<input id="recipient" form="giftOnly" maxlength="60"></label><label>Persoonlijke boodschap (optioneel)<textarea id="wish" form="giftOnly" maxlength="240"></textarea></label>
 <button type="button" id="addGift">Verder met deze bon</button></div></section>
@@ -282,14 +282,14 @@ q('valueGift').oninput=()=>{const v=Number(q('valueGift').value);q('giftPrice').
 prices.forEach(b=>b.onclick=()=>{q('valueGift').value=b.dataset.value;q('valueGift').oninput()});q('valueGift').oninput();
 q('recipient').oninput=()=>q('preview').textContent=q('recipient').value?'Voor '+q('recipient').value:'Voor iemand bijzonder';
 q('addGift').onclick=()=>{const v=q('valueGift');v.required=true;const ok=v.reportValidity();v.required=false;if(!ok)return;gifts.push({price:Number(v.value)*100,name:q('recipient').value.trim(),wish:q('wish').value.trim()});q('recipient').value=q('wish').value='';q('recipient').oninput();render();review()};
-let summary='',payOnline=false;
+let summary='',payOnline=true;
 function instructions(){
 const food=counts.some(Boolean),gift=gifts.length>0;
 q('checkout').querySelector('p').textContent=payOnline?
-'Na betaling ontvang je een overzicht per mail.'+(gift?' Je cadeaubon zit in de bijlage.':'')+(food?(shipping()?' We bevestigen je leveruur apart.':' We bevestigen je afhaaluur apart.'):''):
+(gift?'Download je cadeaubon na betaling meteen als pdf.':'Bewaar je besteloverzicht na betaling. We bevestigen het tijdstip apart.')+' De bevestigingsmail kan uitblijven.':
 shipping()?'We bevestigen de levering en betaling na je aanvraag. Je betaalt nu niets.':
 (food?'We nemen contact op om je afhaalmoment en betaling te bevestigen.':'We nemen contact op om de betaling van je cadeaubon te regelen.')+' Je betaalt nu niets.'+(gift?' Je ontvangt de cadeaubon na betaling.':'');
-f.querySelector('[type=submit]').textContent=payOnline?'Betalen met Mollie':shipping()?'Levering aanvragen':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
+f.querySelector('[type=submit]').textContent=payOnline?'Betaal '+q('total').textContent.split(' · ').pop()+' via Mollie':shipping()?'Levering aanvragen':food?'Bestelling doorgeven':'Cadeaubon aanvragen';
 }
 function render(){
 const lines=[],n=counts.reduce((a,b)=>a+b,0);let sum=0;
@@ -316,21 +316,25 @@ render();
 const endpoint='https://pain-du-mie-orders.giannismarleotech.workers.dev/';
 const submit=f.querySelector('[type=submit]');
 let requestId=crypto.randomUUID();
-fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(data.active){
-payOnline=!!data.pay;instructions()}}).catch(()=>{});
+fetch(endpoint,{cache:'no-store'}).then(r=>r.json()).then(data=>{if(typeof data.pay==='boolean'){
+payOnline=data.pay;instructions()}}).catch(()=>{});
 f.onsubmit=async e=>{
 if(counts[140]&&!counts.slice(0,60).some(Boolean)){e.preventDefault();alert('Kies ook een belegd broodje bij het supplement ansjovis.');return}
 if(shipping())q('address').oninput();if(!f.reportValidity()){e.preventDefault();return}
 if(!q('pickup').hidden&&q('day').value<firstOrderDay(timeBE())){e.preventDefault();alert('De besteltermijn is verstreken. Kies een latere dag. Voor morgen bestel je vóór 14 uur.');return}
 if(q('bill').hidden||!summary||q('checkout').hidden){e.preventDefault();return}e.preventDefault();if(submit.disabled)return;{
-q('sendHelp').hidden=true;submit.disabled=true;submit.textContent='Bezig met versturen…';
+q('sendHelp').hidden=true;submit.disabled=true;submit.textContent=payOnline?'Betaling voorbereiden…':'Bezig met versturen…';
 try{
 const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestId,name:f.elements.Naam.value.trim(),email:f.elements.email.value.trim(),phone:f.elements.Telefoon.value.trim(),counts,gifts,delivery:shipping()?deliveryAddress():undefined,when:q('pickup').hidden?'':q('day').value+' '+q('hour').value})});
-const result=await r.json();if(!r.ok||!result.ref)throw Error();
-if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();location.assign(dest.href);return}
+const result=await r.json();
+if(result.ref)q('sendHelp').dataset.ref=result.ref;
+if(!r.ok||!result.ref)throw Error();
+if(result.receipt){location.assign('/betaling#'+result.receipt);return}
+if(result.checkout){const dest=new URL(result.checkout);if(dest.protocol!=='https:'||!/(^|\.)mollie\.com$/.test(dest.hostname))throw Error();submit.textContent='Bestelnummer '+result.ref+' · Naar Mollie…';location.assign(dest.href);return}
+if(payOnline)throw Error();
 const qHour=q('pickup').hidden?'':q('day').value+' '+q('hour').value;q('shopHeading').textContent='Aanvraag ontvangen';f.hidden=true;const p=document.createElement('p');p.className='receipt';p.style.whiteSpace='pre-line';p.textContent='Bedankt! Je aanvraag '+result.ref+' is goed ontvangen. We nemen zelf contact op voor de bevestiging en betaling.'+(result.mailed?' Je ontvangt ook een overzicht per mail.':' Bewaar dit overzicht als referentie.')+'\n\n'+summary+(qHour?(shipping()?'\nLevering aangevraagd voor '+deliveryAddress()+' · ':'\nGewenst afhaalmoment: ')+qHour:'');d.append(p);p.style.padding='22px';d.scrollTop=0;d.addEventListener('close',()=>{p.remove();f.hidden=false;submit.disabled=false;counts.fill(0);gifts.length=0;keys[+lastGift]=crypto.randomUUID();f.reset();filterShop();q('address').setCustomValidity('');syncDelivery();q('products').querySelectorAll('b').forEach(b=>b.textContent='0');tab(lastGift);render()},{once:true});
 }catch{
-q('sendHelp').hidden=false;q('sendHelp').textContent='We konden je aanvraag niet bevestigen. Controleer je gegevens of bel 0498 48 22 56. Probeer opnieuw met dezelfde gegevens.';submit.disabled=false;submit.textContent='Opnieuw proberen';
+q('sendHelp').hidden=false;q('sendHelp').textContent=(q('sendHelp').dataset.ref?'Bestelnummer '+q('sendHelp').dataset.ref+' · ':'')+'Betaling niet bevestigd. Controleer je bank of bel 0498 48 22 56 voor je opnieuw bestelt.';submit.disabled=false;submit.textContent='Opnieuw proberen';
 }return;
 }
 };

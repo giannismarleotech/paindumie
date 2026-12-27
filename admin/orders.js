@@ -33,7 +33,7 @@ dialog.innerHTML=`<style>
 <video id="voucherCam" style="width:100%;max-height:300px" playsinline muted hidden></video>
 <p id="voucherMsg" role="status"></p><button id="useVoucher" hidden>Volledig inwisselen</button></details>
 <p id="deskMode"></p>
-<div class="tools"><input type="search" id="deskSearch" placeholder="Naam, nummer of e-mail" aria-label="Zoeken op deze pagina"><select id="deskKind" aria-label="Soort"><option value="">Alle aanvragen</option><option>Broodjes</option><option>Cadeaubon</option></select><select id="deskStage" aria-label="Opvolging"><option value="">Alle statussen</option></select><button id="deskReload">Vernieuwen</button></div>
+<div class="tools"><input type="search" id="deskSearch" placeholder="Naam, nummer of e-mail" aria-label="Zoeken op deze pagina"><select id="deskKind" aria-label="Soort"><option value="">Alle aanvragen</option><option>Afhaling</option><option>Levering</option><option>Broodjes</option><option>Cadeaubon</option></select><select id="deskPayment" aria-label="Betaalstatus"><option value="">Alle betalingen</option><option value="paid">Betaald via Mollie</option><option value="wait">In afwachting</option><option value="failed">Niet voltooid</option><option value="manual">Zonder Mollie</option></select><select id="deskStage" aria-label="Opvolging"><option value="">Alle statussen</option></select><button id="deskReload">Vernieuwen</button></div>
 <div id="deskRows"></div><div class="tools"><button id="deskPrev">Vorige</button><button id="deskNext">Volgende</button></div></div>`;
 document.body.append(dialog);
 const stages=['Nieuw','Gecontacteerd','Bevestigd','Afgehandeld','Geannuleerd'];
@@ -75,15 +75,21 @@ scanTimer=setTimeout(frame,180)}frame()
 }catch{stop();say('Camera niet beschikbaar. Geef toestemming of typ de code over.')}};
 function render(){
 const list=el('deskRows');list.replaceChildren();
-const match=rows.filter(r=>(!el('deskStage').value||el('deskStage').value===r.stage)&&r.category.toLowerCase().includes(el('deskKind').value.toLowerCase())&&(r.contact+r.summary).toLowerCase().includes(el('deskSearch').value.toLowerCase()));
+const payment=r=>['sent','sending','paid_mail_failed'].includes(r.state)?'paid':r.state==='pending'?'wait':r.state?'failed':'manual';
+const match=rows.filter(r=>(!el('deskPayment').value||payment(r)===el('deskPayment').value)&&(!el('deskStage').value||el('deskStage').value===r.stage)&&r.category.toLowerCase().includes(el('deskKind').value.toLowerCase())&&(r.ref+' '+(r.payment||'')+' '+r.contact+r.summary).toLowerCase().includes(el('deskSearch').value.toLowerCase()));
 if(!match.length)list.textContent='Geen aanvragen in deze selectie.';
 for(const r of match){
 const person=JSON.parse(r.contact),card=document.createElement('article');
 function add(tag,t,parent=card){const node=document.createElement(tag);node.textContent=t;parent.append(node);return node}
-add('strong',r.category+' · '+person.name);add('p',new Date(r.created*1000).toLocaleString('nl-BE',{timeZone:'Europe/Brussels'})+' · '+(r.state==='sent'||r.state==='sending'?'Betaald':r.state==='pending'?'Betaling nog niet bevestigd':'Zonder online betaling'));
-add('pre',r.summary);add('small','Klantmail · '+(r.state==='sent'?'Aangeboden aan Brevo':r.mail));
+const paid=payment(r)==='paid';
+add('strong',r.ref+' · '+r.category);
+const status=add('p',({paid:'Betaald via Mollie',wait:'Wacht op betaling · nog niet klaarmaken',failed:'Betaling niet voltooid · niet klaarmaken',manual:'Zonder online betaling'})[payment(r)]+(r.cents?' · '+money(r.cents):''));
+status.style.cssText='font-weight:700;color:'+(paid?'#20533d':'#874126');
+add('p',person.name+' · '+new Date(r.created*1000).toLocaleString('nl-BE',{timeZone:'Europe/Brussels'}));
+if(r.payment)add('small','Mollie · '+r.payment);
+add('pre',r.summary.startsWith(r.ref+'\n')?r.summary.slice(r.ref.length+1):r.summary);add('small','Mail · '+(r.state==='sending'?'Wordt verwerkt':r.mail));
 const controls=add('div','');controls.className='tools';
-if(canSend&&!r.state&&r.mail==='Niet verstuurd'){
+if(canSend&&r.stage!=='Geannuleerd'&&!r.state&&r.mail==='Niet verstuurd'){
 const retry=add('button','Verstuur ontvangstmail',controls);
 retry.onclick=async()=>{retry.disabled=true;try{await call('retry',{ref:r.ref});await refresh()}catch(e){msg('Mail niet verstuurd. Controleer Brevo.');retry.disabled=false}}}
 const sel=add('select','',controls);sel.setAttribute('aria-label','Opvolging '+r.ref);
@@ -96,7 +102,7 @@ if(person.gifts?.length&&r.stage!=='Geannuleerd'){
 person.gifts.forEach((g,i)=>{
 const spent=(r.spent||'').split(',').includes(String(i)),issued=(r.issued||'').split(',').includes(String(i));
 if(spent){add('p','Bon '+(i+1)+' · '+money(g.price)+' · Ingewisseld');return}
-if(r.state&&r.state!=='sent'){add('p','Bon wacht op Mollie.');return}
+if(r.state&&(!paid||!issued)){add('p',paid?'Bon in verwerking':payment(r)==='wait'?'Bon wacht op betaling.':'Geen bon uitgegeven.');return}
 const label='Bon '+(i+1)+' · '+money(g.price);
 const b=add('button',issued?label+' · Download PDF':label+' · Betaling bevestigen en bon maken',controls);
 if(issued&&!r.state)add('small','Betaling handmatig bevestigd · Bon actief');
@@ -127,7 +133,7 @@ const btn=document.createElement('button');btn.id=id;btn.className='btn primary'
 if(id==='openOrders')el(target).before(btn);else el(target).prepend(btn)}
 el('deskClose').onclick=()=>dialog.close();dialog.onclose=()=>{rows=[];el('deskRows').replaceChildren();el('deskView').hidden=true;el('deskAuth').reset();msg('')};
 el('deskReload').onclick=refresh;el('deskPrev').onclick=()=>{offset=Math.max(0,offset-100);refresh()};el('deskNext').onclick=()=>{offset+=100;refresh()};
-for(const id of ['deskSearch','deskStage','deskKind'])el(id).oninput=render;
+for(const id of ['deskSearch','deskStage','deskKind','deskPayment'])el(id).oninput=render;
 async function badge(){
 if(document.hidden||!sessionStorage.getItem('pdm-desk'))return;
 try{const {count}=await call('count');for(const id of ['openOrders','setupOrders'])el(id).textContent='Bestellingen & cadeaubonnen'+(count?' ('+count+' nieuw)':'')}catch{}}

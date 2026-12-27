@@ -1,0 +1,24 @@
+<!doctype html><html lang="nl-BE"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Besteloverzicht · Pain du Mie</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:5vh 16px;background:#f4ede3;color:#41271c;font:16px/1.5 system-ui}main{max-width:640px;margin:auto;background:#fffcf6;border:1px solid #ddcfbe;border-radius:26px;padding:clamp(20px,5vw,44px);box-shadow:0 12px 70px #46291012;overflow-wrap:anywhere}img{display:block;width:145px;margin:0 auto 30px}h1{font:500 clamp(31px,6vw,48px)/1.1 Georgia;margin:14px 0;color:#25493d}b{display:block;letter-spacing:.04em}pre{white-space:pre-wrap;font:inherit;border-block:1px solid #decfbc;padding:16px 0}a{color:#28483d}button,.download{font:600 16px system-ui;display:inline-block;background:#264a3b;color:white;padding:13px 20px;border:0;border-radius:24px;text-decoration:none;margin:4px 5px 8px 0;cursor:pointer}small{display:block;margin:18px 0;color:#6b5144}[hidden]{display:none!important}@media print{button,a,small{display:none!important}main{box-shadow:none;border:0}}</style>
+<main><img src="/img/logo-head.webp" alt="Pain du Mie"><b id="ref"></b><h1 role="status">We controleren je betaling…</h1><p id="note">Sluit dit venster nog even niet.</p><pre hidden></pre><div id="files"></div><button hidden id="print">Bewaar of print je overzicht</button><button hidden id="again">Opnieuw controleren</button><small>Vragen? Bel <a href="tel:+32498482256">0498 48 22 56</a> en vermeld je bestelnummer.</small><a href="/">Terug naar Pain du Mie</a></main>
+<script>
+const q=s=>document.querySelector(s),id=location.hash.slice(1),title=q('h1'),note=q('#note'),again=q('#again');
+let n=0,done=false;
+q('#print').onclick=()=>window.print();again.onclick=()=>{again.hidden=true;n=0;run()};
+async function run(){
+try{
+if(!/^[a-f0-9-]{36}$/.test(id))throw Error();
+const r=await fetch('https://pain-du-mie-orders.giannismarleotech.workers.dev/receipt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id}),cache:'no-store'});
+if(!r.ok)throw Error();
+const a=await r.json();q('#ref').textContent='Bestelnummer · '+a.ref;
+if(a.paid){done=true;title.textContent='Betaling ontvangen';q('pre').hidden=false;q('pre').textContent=a.summary.split('\n').slice(1).join('\n');q('#print').hidden=false;
+if(a.files.length<a.expected){note.textContent='Je betaling is gelukt. We maken je cadeaubon klaar.';if(++n<15)return setTimeout(run,2000);again.hidden=false;return}
+note.textContent=a.expected?'Download je bon hieronder. Bewaar de pdf met QR-code en deel deze pagina alleen met de ontvanger.':'Bedankt voor je bestelling. Bewaar dit overzicht. Pain du Mie bevestigt het tijdstip nog apart.';
+note.textContent+=' Deze pagina blijft zeven dagen na je bestelling beschikbaar. Bewaar je bewijs nu, want de e-mail kan uitblijven.';
+q('#files').replaceChildren();for(const f of a.files){const link=document.createElement('a');link.className='download';link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.pdf),c=>c.charCodeAt(0))],{type:'application/pdf'}));link.download=a.ref+'-'+(f.idx+1)+'.pdf';link.textContent='Download cadeaubon '+(f.idx+1)+' (pdf)';q('#files').append(link)}return}
+if(['expired','failed','canceled','checkout_error'].includes(a.state)){title.textContent='Betaling niet voltooid';note.textContent='Deze bestelling wordt niet uitgevoerd. Je kunt opnieuw bestellen.';return}
+if(++n<12)return setTimeout(run,2500)
+}catch{}
+if(!done)title.textContent='Betaling nog niet bevestigd';note.textContent=done?'Je betaling is ontvangen. Controleer opnieuw of je bon klaarstaat.':'Controleer je bank voor je opnieuw betaalt. Bel ons bij twijfel. Na zeven dagen vervalt deze link.';again.hidden=false}
+run()
+</script></html>
